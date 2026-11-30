@@ -866,7 +866,7 @@ class StudentController extends Controller
         $students = $query->get();
 
         $year = $activeYear->name;
-        $filename = str_replace(' ', '_', $title) . '_' . str_replace(['/', ' '], '_', $year) . '_' . date('Ymd') . '.xlsx';
+        $filename = str_replace(['/', '\\', ' '], '_', $title) . '_' . str_replace(['/', '\\', ' '], '_', $year) . '_' . date('Ymd') . '.xlsx';
 
         return \Maatwebsite\Excel\Facades\Excel::download(
             new \App\Exports\IncompleteStudentsExport($students, $title, $year),
