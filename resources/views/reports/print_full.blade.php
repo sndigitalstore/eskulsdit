@@ -35,6 +35,23 @@
             font-size: 10pt;
             margin-bottom: 5px;
         }
+        .calistung-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8pt;
+            font-weight: bold;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 2px 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .calistung-inline span b { font-weight: 800; }
+        .cal-b { color: #c2410c; }
+        .cal-t { color: #15803d; }
+        .cal-h { color: #1d4ed8; }
     </style>
 </head>
 <body>
@@ -101,6 +118,70 @@
     </div>
 
     <!-- Main Table -->
+    @php
+        $hasCalistungFull = false;
+        $formatFullGradeHtml = function($grade) use (&$hasCalistungFull) {
+            if (!$grade || $grade->score === null || $grade->score === '') {
+                return '-';
+            }
+
+            $raw = trim((string) $grade->score);
+            $calData = null;
+
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                if (isset($decoded['reading']) || isset($decoded['writing']) || isset($decoded['counting'])) {
+                    $calData = [
+                        'B' => $decoded['reading'] ?? '-',
+                        'T' => $decoded['writing'] ?? '-',
+                        'H' => $decoded['counting'] ?? '-',
+                    ];
+                } else {
+                    $items = [];
+                    foreach ($decoded as $k => $v) {
+                        $items[] = e($k) . ':' . e($v);
+                    }
+                    return '<span class="calistung-inline">' . implode(' | ', $items) . '</span>';
+                }
+            } elseif (str_contains($raw, ':') || str_contains($raw, '|')) {
+                $parts = preg_split('/[|,]/', $raw);
+                $parsed = [];
+                foreach ($parts as $part) {
+                    $sub = explode(':', $part, 2);
+                    if (count($sub) === 2) {
+                        $k = strtoupper(trim($sub[0]));
+                        $v = trim($sub[1]);
+                        if (in_array($k, ['B', 'READING', 'MEMBACA'])) $parsed['B'] = $v;
+                        elseif (in_array($k, ['T', 'WRITING', 'MENULIS'])) $parsed['T'] = $v;
+                        elseif (in_array($k, ['H', 'COUNTING', 'BERHITUNG'])) $parsed['H'] = $v;
+                    }
+                }
+                if (!empty($parsed)) {
+                    $calData = [
+                        'B' => $parsed['B'] ?? '-',
+                        'T' => $parsed['T'] ?? '-',
+                        'H' => $parsed['H'] ?? '-',
+                    ];
+                } else {
+                    return '<span class="calistung-inline">' . e($raw) . '</span>';
+                }
+            }
+
+            if ($calData !== null) {
+                $hasCalistungFull = true;
+                return '<span class="calistung-inline">'
+                    . '<span class="cal-b">B:<b>' . e($calData['B']) . '</b></span>'
+                    . '<span class="cal-t">T:<b>' . e($calData['T']) . '</b></span>'
+                    . '<span class="cal-h">H:<b>' . e($calData['H']) . '</b></span>'
+                    . '</span>';
+            }
+
+            if (strlen($raw) > 3) {
+                return '<span style="font-size: 8pt;">' . e($raw) . '</span>';
+            }
+            return '<b>' . e($raw) . '</b>';
+        };
+    @endphp
     <table>
         <thead>
             <tr>
@@ -193,17 +274,11 @@
                             <td>{{ $eskul->name }}</td>
                             
                             <!-- Grades -->
-                            <td style="text-align: center;">
-                                @if($grade1)
-                                    @if(strlen($grade1->score) > 3) <span style="font-size: 8pt;">{{ $grade1->score }}</span>
-                                    @else <b>{{ $grade1->score }}</b> @endif
-                                @else - @endif
+                            <td style="text-align: center; white-space: nowrap;">
+                                {!! $formatFullGradeHtml($grade1) !!}
                             </td>
-                            <td style="text-align: center;">
-                                @if($grade2)
-                                    @if(strlen($grade2->score) > 3) <span style="font-size: 8pt;">{{ $grade2->score }}</span>
-                                    @else <b>{{ $grade2->score }}</b> @endif
-                                @else - @endif
+                            <td style="text-align: center; white-space: nowrap;">
+                                {!! $formatFullGradeHtml($grade2) !!}
                             </td>
                             
                             <!-- Attendance -->
@@ -263,6 +338,15 @@
             @endforeach
         </tbody>
     </table>
+
+    @if($hasCalistungFull)
+        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 8pt; color: #475569; margin-top: 6px;">
+            <strong>Keterangan Nilai Calistung:</strong>
+            <span class="cal-b"><b>B</b></span> = Membaca &nbsp;|&nbsp;
+            <span class="cal-t"><b>T</b></span> = Menulis &nbsp;|&nbsp;
+            <span class="cal-h"><b>H</b></span> = Berhitung
+        </div>
+    @endif
     
     <!-- Footer Tanda Tangan -->
     @php
