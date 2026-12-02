@@ -190,6 +190,23 @@
         .badge-b { background: #dbeafe; color: #1d4ed8; }
         .badge-c { background: #fef9c3; color: #a16207; }
 
+        .calistung-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 7.5pt;
+            font-weight: bold;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 2px 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .calistung-inline span b { font-weight: 800; }
+        .cal-b { color: #c2410c; }
+        .cal-t { color: #15803d; }
+        .cal-h { color: #1d4ed8; }
+
         @media print {
             .no-print-bar { display: none !important; }
             body { background: white; }
@@ -270,16 +287,81 @@
             </table>
 
             <!-- TABEL DAFTAR SISWA & NILAI ESKUL -->
+            @php
+                $hasCalistungClass = false;
+                $formatGradeHtml = function($grade) use (&$hasCalistungClass) {
+                    if (!$grade || $grade->score === null || $grade->score === '') {
+                        return '<span style="color: #cbd5e1;">-</span>';
+                    }
+
+                    $raw = trim((string) $grade->score);
+                    $calData = null;
+
+                    // 1. Cek format JSON (contoh: {"reading":"A","writing":"B","counting":"A"})
+                    $decoded = json_decode($raw, true);
+                    if (is_array($decoded)) {
+                        if (isset($decoded['reading']) || isset($decoded['writing']) || isset($decoded['counting'])) {
+                            $calData = [
+                                'B' => $decoded['reading'] ?? '-',
+                                'T' => $decoded['writing'] ?? '-',
+                                'H' => $decoded['counting'] ?? '-',
+                            ];
+                        } else {
+                            $items = [];
+                            foreach ($decoded as $k => $v) {
+                                $items[] = e($k) . ':' . e($v);
+                            }
+                            return '<span class="calistung-inline">' . implode(' | ', $items) . '</span>';
+                        }
+                    } elseif (str_contains($raw, ':') || str_contains($raw, '|')) {
+                        // 2. Cek format pipe/titik dua (contoh: "B:A | T:B | H:A")
+                        $parts = preg_split('/[|,]/', $raw);
+                        $parsed = [];
+                        foreach ($parts as $part) {
+                            $sub = explode(':', $part, 2);
+                            if (count($sub) === 2) {
+                                $k = strtoupper(trim($sub[0]));
+                                $v = trim($sub[1]);
+                                if (in_array($k, ['B', 'READING', 'MEMBACA'])) $parsed['B'] = $v;
+                                elseif (in_array($k, ['T', 'WRITING', 'MENULIS'])) $parsed['T'] = $v;
+                                elseif (in_array($k, ['H', 'COUNTING', 'BERHITUNG'])) $parsed['H'] = $v;
+                            }
+                        }
+                        if (!empty($parsed)) {
+                            $calData = [
+                                'B' => $parsed['B'] ?? '-',
+                                'T' => $parsed['T'] ?? '-',
+                                'H' => $parsed['H'] ?? '-',
+                            ];
+                        } else {
+                            return '<span class="calistung-inline">' . e($raw) . '</span>';
+                        }
+                    }
+
+                    if ($calData !== null) {
+                        $hasCalistungClass = true;
+                        return '<span class="calistung-inline">'
+                            . '<span class="cal-b">B:<b>' . e($calData['B']) . '</b></span>'
+                            . '<span class="cal-t">T:<b>' . e($calData['T']) . '</b></span>'
+                            . '<span class="cal-h">H:<b>' . e($calData['H']) . '</b></span>'
+                            . '</span>';
+                    }
+
+                    $upper = strtoupper($raw);
+                    $cls = str_contains($upper, 'A') ? 'badge-a' : (str_contains($upper, 'C') ? 'badge-c' : 'badge-b');
+                    return '<span class="badge-grade ' . $cls . '">' . e($raw) . '</span>';
+                };
+            @endphp
             <table class="report-table">
                 <thead>
                     <tr>
                         <th style="width: 4%; white-space: nowrap;">No</th>
-                        <th style="width: 28%; text-align: left; padding-left: 8px;">Nama Siswa</th>
+                        <th style="width: 25%; text-align: left; padding-left: 8px;">Nama Siswa</th>
                         <th style="width: 10%; white-space: nowrap;">NIS</th>
-                        <th style="width: 20%; text-align: left; padding-left: 8px;">Ekstrakurikuler</th>
-                        <th style="width: 6%; white-space: nowrap;">Sm 1</th>
-                        <th style="width: 6%; white-space: nowrap;">Sm 2</th>
-                        <th style="width: 26%; white-space: nowrap;">Absensi (H | S | I | A)</th>
+                        <th style="width: 18%; text-align: left; padding-left: 8px;">Ekstrakurikuler</th>
+                        <th style="width: 10%; white-space: nowrap;">Sm 1</th>
+                        <th style="width: 10%; white-space: nowrap;">Sm 2</th>
+                        <th style="width: 23%; white-space: nowrap;">Absensi (H | S | I | A)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -290,27 +372,8 @@
                             $sas1Grade = $student->grades->where('type', 'sas1')->first();
                             $sas2Grade = $student->grades->where('type', 'sas2')->first();
 
-                            // Format Nilai SAS 1
-                            $val1 = '-';
-                            if ($sas1Grade) {
-                                $scoreVal = $sas1Grade->score;
-                                if (is_string($scoreVal) && (str_contains($scoreVal, ':') || str_contains($scoreVal, '{'))) {
-                                    $val1 = 'Detail';
-                                } else {
-                                    $val1 = $scoreVal;
-                                }
-                            }
-
-                            // Format Nilai SAS 2
-                            $val2 = '-';
-                            if ($sas2Grade) {
-                                $scoreVal2 = $sas2Grade->score;
-                                if (is_string($scoreVal2) && (str_contains($scoreVal2, ':') || str_contains($scoreVal2, '{'))) {
-                                    $val2 = 'Detail';
-                                } else {
-                                    $val2 = $scoreVal2;
-                                }
-                            }
+                            $val1Html = $formatGradeHtml($sas1Grade);
+                            $val2Html = $formatGradeHtml($sas2Grade);
 
                             // Rekap Absensi Siswa
                             $attendances = $student->relationLoaded('attendances')
@@ -355,18 +418,10 @@
                                 @endif
                             </td>
                             <td style="text-align: center; white-space: nowrap;">
-                                @if($val1 !== '-')
-                                    <span class="badge-grade {{ str_contains(strtoupper($val1), 'A') ? 'badge-a' : 'badge-b' }}">{{ $val1 }}</span>
-                                @else
-                                    <span style="color: #cbd5e1;">-</span>
-                                @endif
+                                {!! $val1Html !!}
                             </td>
                             <td style="text-align: center; white-space: nowrap;">
-                                @if($val2 !== '-')
-                                    <span class="badge-grade {{ str_contains(strtoupper($val2), 'A') ? 'badge-a' : 'badge-b' }}">{{ $val2 }}</span>
-                                @else
-                                    <span style="color: #cbd5e1;">-</span>
-                                @endif
+                                {!! $val2Html !!}
                             </td>
                             <td style="text-align: center; vertical-align: middle; white-space: nowrap; padding: 5px 6px;">
                                 @if($totAtt > 0 || $studentEskuls->isNotEmpty())
@@ -387,6 +442,15 @@
                     @endforelse
                 </tbody>
             </table>
+
+            @if($hasCalistungClass)
+                <div style="font-family: Arial, Helvetica, sans-serif; font-size: 7.8pt; color: #475569; margin-top: -12px; margin-bottom: 16px;">
+                    <strong>Keterangan Nilai Calistung:</strong>
+                    <span class="cal-b"><b>B</b></span> = Membaca &nbsp;|&nbsp;
+                    <span class="cal-t"><b>T</b></span> = Menulis &nbsp;|&nbsp;
+                    <span class="cal-h"><b>H</b></span> = Berhitung
+                </div>
+            @endif
 
             <!-- SEKSI TANDA TANGAN RESMI -->
             @php
