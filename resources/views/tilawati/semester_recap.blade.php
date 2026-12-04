@@ -95,7 +95,7 @@
             </h2>
             <div style="font-size: 0.88rem; opacity: 0.92; display: flex; gap: 16px; flex-wrap: wrap;">
                 <span><i class="fas fa-chalkboard-teacher"></i> Pembimbing: <strong>{{ $group->mentor_name }}</strong></span>
-                <span><i class="fas fa-users"></i> {{ $students->count() }} Santri</span>
+                <span><i class="fas fa-users"></i> {{ $students->count() }} Siswa</span>
                 <span><i class="fas fa-calendar-check"></i> Total: <strong>{{ $totalSessions }} Pertemuan</strong></span>
             </div>
         </div>
@@ -124,7 +124,7 @@
                         Kesiapan Munaqosah Tilawati (Khatam Jilid 6 ➔ Al-Qur'an)
                     </h4>
                     <p style="margin: 2px 0 0 0; font-size: 0.82rem; color: #92400e;">
-                        Sebanyak <strong>{{ $readyForMunaqosahCount }} dari {{ $students->count() }} santri</strong> telah mencapai target ketuntasan Jilid 6 dan siap diuji oleh Dewan Munaqisy.
+                        Sebanyak <strong>{{ $readyForMunaqosahCount }} dari {{ $students->count() }} siswa</strong> telah mencapai target ketuntasan Jilid 6 dan siap diuji oleh Dewan Munaqisy.
                     </p>
                 </div>
             </div>
@@ -140,7 +140,7 @@
     <div class="card" style="padding: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
         <div style="padding: 16px 22px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">
-                <i class="fas fa-chart-line" style="color: #059669;"></i> Ringkasan Progres & Kelulusan Pertemuan Tiap Santri
+                <i class="fas fa-chart-line" style="color: #059669;"></i> Ringkasan Progres & Kelulusan Pertemuan Tiap Siswa
             </h3>
             <span style="font-size: 0.78rem; color: #64748b;">
                 Standar Lanjut Halaman: <strong>≥ 70%</strong>
@@ -152,7 +152,7 @@
                 <thead>
                     <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 800; font-size: 0.8rem; text-transform: uppercase;">
                         <th style="padding: 12px 18px; width: 40px; text-align: center;">No</th>
-                        <th style="padding: 12px 18px;">Nama Santri</th>
+                        <th style="padding: 12px 18px;">Nama Siswa</th>
                         <th style="padding: 12px 18px; width: 80px; text-align: center;">Kelas</th>
                         <th style="padding: 12px 18px;">Posisi Awal Semester</th>
                         <th style="padding: 12px 18px;">Posisi Akhir Semester</th>
@@ -231,7 +231,7 @@
                         Pendaftaran Munaqosah Tilawati (1 Kelompok)
                     </h3>
                     <p style="margin: 0; font-size: 0.78rem; color: #64748b;">
-                        Daftarkan seluruh santri {{ $group->name }} sekaligus dalam satu klik.
+                        Daftarkan seluruh siswa {{ $group->name }} sekaligus dalam satu klik.
                     </p>
                 </div>
             </div>
@@ -253,8 +253,8 @@
                     <strong style="color: #047857;">{{ $group->target_level ?: 'Jilid 6' }}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; font-size: 0.84rem;">
-                    <span style="color: #64748b;">Jumlah Santri Siap Uji:</span>
-                    <strong style="color: #2563eb;">{{ $students->count() }} Santri</strong>
+                    <span style="color: #64748b;">Jumlah Siswa Siap Uji:</span>
+                    <strong style="color: #2563eb;">{{ $students->count() }} Siswa</strong>
                 </div>
             </div>
 
@@ -307,7 +307,7 @@
                     Catatan Pengusul untuk Dewan Penguji:
                 </label>
                 <textarea name="proposer_notes" rows="2" placeholder="Catatan penguasaan fashahah/tajwid anak-anak kelompok..."
-                          style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.84rem; box-sizing: border-box;">Pendaftaran Kolektif Santri Lulus {{ $group->target_level ?: 'Jilid 6' }}</textarea>
+                          style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.84rem; box-sizing: border-box;">Pendaftaran Kolektif Siswa Lulus {{ $group->target_level ?: 'Jilid 6' }}</textarea>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -315,7 +315,7 @@
                     Batal
                 </button>
                 <button type="submit" style="padding: 10px 22px; border-radius: 10px; border: none; background: #f59e0b; color: white; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
-                    <i class="fas fa-check-circle"></i> Daftarkan Sekarang ({{ $students->count() }} Santri)
+                    <i class="fas fa-check-circle"></i> Daftarkan Sekarang ({{ $students->count() }} Siswa)
                 </button>
             </div>
         </form>

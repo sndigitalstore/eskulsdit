@@ -59,12 +59,12 @@
         <thead>
             <tr>
                 <th style="width: 30px;">No</th>
-                <th>Nama Santri</th>
+                <th>Nama Siswa</th>
                 <th style="width: 50px;">Kelas</th>
                 @foreach($sessions as $sess)
                     <th style="font-size: 7.5pt; width: 45px;">
                         {{ $sess->session_date->format('d/m') }}
-                        <div style="font-size: 6.5pt; color: #047857;">H.{{ $sess->buku_page }}</div>
+                        <div style="font-size: 6.5pt; color: #047857;">{{ ($sess->buku_page_end && $sess->buku_page_end > $sess->buku_page) ? "H.{$sess->buku_page}-{$sess->buku_page_end}" : "H.{$sess->buku_page}" }}</div>
                     </th>
                 @endforeach
                 <th style="width: 45px;">Hadir</th>

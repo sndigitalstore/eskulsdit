@@ -61,8 +61,8 @@
     @php
         $formattedDate = \Carbon\Carbon::parse($date)->translatedFormat('l, d F Y');
         $jilid = $session->jilid ?? ($group->target_level ?: 'Jilid 1');
-        $peragaStr = $session ? "Hal {$session->peraga_page_start} s/d {$session->peraga_page_end}" : '-';
-        $bukuStr = $session ? "Halaman {$session->buku_page}" : '-';
+        $peragaStr = $session ? $session->peraga_label : '-';
+        $bukuStr = $session ? $session->buku_label : '-';
     @endphp
     <div class="session-hero">
         <div>
@@ -91,45 +91,8 @@
 
     <!-- WhatsApp Share Sekali Klik Banner -->
     @php
-        // Bangun teks pesan WA
-        $msgWa = "*REKAPAN PEMBELAJARAN TILAWATI SDIT AN NADZIR*\n";
-        $msgWa .= "━━━━━━━━━━━━━━━━━━━━━\n";
-        $msgWa .= "📖 *Kelompok:* {$group->name}\n";
-        $msgWa .= "👨‍🏫 *Pembimbing:* {$group->mentor_name}\n";
-        $msgWa .= "📅 *Hari, Tanggal:* {$formattedDate}\n";
-        $msgWa .= "📚 *Tingkat / Jilid:* {$jilid}\n";
-        $msgWa .= "📋 *Materi Pertemuan:*\n";
-        $msgWa .= "   • Alat Peraga: *{$peragaStr}* (4 Halaman)\n";
-        $msgWa .= "   • Buku Tilawati: *{$bukuStr}* (1 Halaman)\n";
-        $msgWa .= "─────────────────────\n";
-        $msgWa .= "📊 *Statistik Kelas:*\n";
-        $msgWa .= "• Hadir: {$hadirCount} santri\n";
-        $msgWa .= "• Lanjut (≥ 70%): {$passedCount} santri\n";
-        if ($repeatCount > 0) {
-            $msgWa .= "• Mengulang (< 70%): {$repeatCount} santri\n";
-        }
-        $msgWa .= "─────────────────────\n";
-        $msgWa .= "*Catatan Evaluasi Santri:*\n";
-
-        foreach ($attendances as $idx => $att) {
-            $no = $idx + 1;
-            $sName = $att->student->name ?? 'Santri';
-            if ($att->status === 'hadir') {
-                $statusIcon = $att->is_passed ? '✅ Lanjut' : '🔄 Mengulang';
-                $scoreStr = $att->score !== null ? " (Nilai: {$att->score})" : '';
-                $msgWa .= "{$no}. *{$sName}*: {$statusIcon}{$scoreStr}\n";
-                if (!empty($att->notes)) {
-                    $msgWa .= "   _Catatan: {$att->notes}_\n";
-                }
-            } else {
-                $stLabel = strtoupper($att->status);
-                $msgWa .= "{$no}. *{$sName}*: ⚠️ {$stLabel}\n";
-            }
-        }
-        $msgWa .= "━━━━━━━━━━━━━━━━━━━━━\n";
-        $msgWa .= "Barakallahu Fiikum. Mohon Ayah/Bunda senantiasa mendampingi tilawah ananda di rumah.\n";
-
-        $waUrl = "https://api.whatsapp.com/send?text=" . urlencode($msgWa);
+        $msgWa = $waShare['message'] ?? '';
+        $waUrl = $waShare['wa_url'] ?? ("https://api.whatsapp.com/send?text=" . urlencode($msgWa));
     @endphp
 
     <div class="wa-share-banner">
@@ -162,11 +125,11 @@
     <!-- Hidden textarea for copy -->
     <textarea id="hiddenWaText" style="position: absolute; left: -9999px;">{{ $msgWa }}</textarea>
 
-    <!-- Table Evaluasi Santri Sesi Ini -->
+    <!-- Table Evaluasi Siswa Sesi Ini -->
     <div class="card" style="padding: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
         <div style="padding: 16px 22px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">
-                <i class="fas fa-list-check" style="color: #059669;"></i> Rincian Nilai & Ketuntasan Santri
+                <i class="fas fa-list-check" style="color: #059669;"></i> Rincian Nilai & Ketuntasan Siswa
             </h3>
             <div style="display: flex; gap: 10px; font-size: 0.82rem; font-weight: 800;">
                 <span style="color: #15803d; background: #dcfce7; padding: 3px 10px; border-radius: 8px;">
@@ -183,7 +146,7 @@
                 <thead>
                     <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 800; font-size: 0.82rem; text-transform: uppercase;">
                         <th style="padding: 12px 18px; width: 50px;">No</th>
-                        <th style="padding: 12px 18px;">Nama Santri</th>
+                        <th style="padding: 12px 18px;">Nama Siswa</th>
                         <th style="padding: 12px 18px; text-align: center;">Kehadiran</th>
                         <th style="padding: 12px 18px; text-align: center;">Nilai (Skor)</th>
                         <th style="padding: 12px 18px; text-align: center;">Ketuntasan</th>

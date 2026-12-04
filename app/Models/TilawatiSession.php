@@ -14,11 +14,13 @@ class TilawatiSession extends Model
     protected $fillable = [
         'mentoring_group_id',
         'academic_year_id',
+        'semester',
         'session_date',
         'jilid',
         'peraga_page_start',
         'peraga_page_end',
         'buku_page',
+        'buku_page_end',
         'notes',
         'recorded_by',
     ];
@@ -28,7 +30,22 @@ class TilawatiSession extends Model
         'peraga_page_start' => 'integer',
         'peraga_page_end' => 'integer',
         'buku_page' => 'integer',
+        'buku_page_end' => 'integer',
     ];
+
+    public function getBukuLabelAttribute(): string
+    {
+        $start = (int) ($this->buku_page ?? 1);
+        $end = (int) ($this->buku_page_end ?: $start);
+        return $end > $start ? "Hal {$start} - {$end}" : "Hal {$start}";
+    }
+
+    public function getPeragaLabelAttribute(): string
+    {
+        $start = (int) ($this->peraga_page_start ?? 1);
+        $end = (int) ($this->peraga_page_end ?: $start);
+        return $end > $start ? "Hal {$start} - {$end}" : "Hal {$start}";
+    }
 
     public function mentoringGroup()
     {

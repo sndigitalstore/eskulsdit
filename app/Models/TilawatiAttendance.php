@@ -16,11 +16,13 @@ class TilawatiAttendance extends Model
         'mentoring_group_id',
         'student_id',
         'academic_year_id',
+        'semester',
         'session_date',
         'status',
         'jilid',
         'peraga_pages',
         'buku_page',
+        'buku_page_end',
         'score',
         'is_passed',
         'action',
@@ -32,9 +34,17 @@ class TilawatiAttendance extends Model
     protected $casts = [
         'session_date' => 'date',
         'buku_page' => 'integer',
+        'buku_page_end' => 'integer',
         'score' => 'float',
         'is_passed' => 'boolean',
     ];
+
+    public function getBukuLabelAttribute(): string
+    {
+        $start = (int) ($this->buku_page ?? 1);
+        $end = (int) ($this->buku_page_end ?: $start);
+        return $end > $start ? "Hal {$start} - {$end}" : "Hal {$start}";
+    }
 
     public function session()
     {

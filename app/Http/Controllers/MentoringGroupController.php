@@ -274,6 +274,185 @@ class MentoringGroupController extends Controller
 
         $academicYears = AcademicYear::orderBy('name', 'desc')->get();
 
+        // KHUSUS GURU TILAWATI: Langsung buka Ruang Pembinaan Tilawati (Input Harian Fleksibel, Share WA, Rekapan & Statistik)
+        if (!$isAdmin && $type === 'tilawati') {
+            $myGroups = MentoringGroup::where('type', 'tilawati')
+                ->where(function ($q) use ($user) {
+                    $q->where('mentor_user_id', $user->id)
+                      ->orWhere('mentor_name', $user->name);
+                })
+                ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
+                ->withCount('students')
+                ->get();
+
+            if ($myGroups->isEmpty()) {
+                return view('tilawati.teacher_workspace_empty', compact('activeYear', 'academicYears', 'selectedYearId'));
+            }
+
+            \App\Http\Controllers\TilawatiAttendanceController::ensureTableExists();
+
+            $selectedGroupId = $request->input('group_id') ?? $myGroups->first()->id;
+            $activeGroup = $myGroups->firstWhere('id', $selectedGroupId) ?? $myGroups->first();
+
+            $today = date('Y-m-d');
+            $sessionDate = $request->input('date', $today);
+            $activeTab = $request->input('tab', 'input'); // input | recap
+            $openShare = (bool) $request->input('open_share', false);
+
+            $activeGroup->load(['students' => function ($q) {
+                $q->orderBy('name', 'asc');
+            }]);
+            $activeGroup->setRelation('students', $activeGroup->students->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values());
+            $students = $activeGroup->students;
+
+            // Data Sesi & Absensi pada tanggal yang dipilih
+            $existingSession = \App\Models\TilawatiSession::where('mentoring_group_id', $activeGroup->id)
+                ->where('session_date', $sessionDate)
+                ->first();
+
+            $existingAttendances = \App\Models\TilawatiAttendance::where('mentoring_group_id', $activeGroup->id)
+                ->where('session_date', $sessionDate)
+                ->get()
+                ->keyBy('student_id');
+
+            // Materi Jilid & Halaman (fleksibel: acuan 4 hal peraga & 1 hal buku)
+            $jilid = $activeGroup->target_level ?: 'Jilid 1';
+            if ($existingSession) {
+                $jilid = $existingSession->jilid;
+                $peragaStart = $existingSession->peraga_page_start;
+                $peragaEnd = $existingSession->peraga_page_end;
+                $bukuPage = $existingSession->buku_page;
+                $bukuPageEnd = $existingSession->buku_page_end ?: $bukuPage;
+            } else {
+                $lastSession = \App\Models\TilawatiSession::where('mentoring_group_id', $activeGroup->id)
+                    ->where('session_date', '<', $sessionDate)
+                    ->orderBy('session_date', 'desc')
+                    ->first();
+
+                if ($lastSession) {
+                    $jilid = $lastSession->jilid;
+                    $peragaStart = $lastSession->peraga_page_end + 1;
+                    $peragaEnd = $peragaStart + 3;
+                    $lastBukuEnd = $lastSession->buku_page_end ?: $lastSession->buku_page;
+                    $bukuPage = $lastBukuEnd + 1;
+                    $bukuPageEnd = $bukuPage;
+                } else {
+                    $peragaStart = 1;
+                    $peragaEnd = 4;
+                    $bukuPage = 1;
+                    $bukuPageEnd = 1;
+                }
+            }
+
+            // Statistik Ketercapaian Kelompok (Akuntabel & Real-time)
+            $groupStats = \App\Http\Controllers\TilawatiAttendanceController::computeGroupStats($activeGroup, $selectedYearId);
+
+            // Filter Rekapan (Per Tanggal / Bulan / Semester)
+            $filterMode     = $request->input('filter_mode', 'all');
+            $filterDate     = $request->input('filter_date', $sessionDate);
+            $filterMonth    = (int) $request->input('filter_month', date('n'));
+            $filterYear     = (int) $request->input('filter_year', date('Y'));
+            $filterSemester = $request->input('filter_semester', (string) ($activeYear->active_semester ?? '1'));
+
+            $recapStats = \App\Http\Controllers\TilawatiAttendanceController::computeGroupStats($activeGroup, $selectedYearId, [
+                'filter_mode'     => $filterMode,
+                'filter_date'     => $filterDate,
+                'filter_month'    => $filterMonth,
+                'filter_year'     => $filterYear,
+                'filter_semester' => $filterSemester,
+            ]);
+
+            $sessionsQuery = \App\Models\TilawatiSession::where('mentoring_group_id', $activeGroup->id)
+                ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
+                ->withCount([
+                    'attendances as total_students',
+                    'attendances as hadir_count' => fn($q) => $q->where('status', 'hadir'),
+                    'attendances as passed_count' => fn($q) => $q->where('status', 'hadir')->where('is_passed', true),
+                    'attendances as repeat_count' => fn($q) => $q->where('status', 'hadir')->where('is_passed', false),
+                ]);
+            \App\Http\Controllers\TilawatiAttendanceController::applyPeriodFilter($sessionsQuery, $filterMode, $filterDate, $filterMonth, $filterYear, $filterSemester);
+            $recapSessions = $sessionsQuery->orderBy('session_date', 'desc')->get();
+
+            $attQuery = \App\Models\TilawatiAttendance::where('mentoring_group_id', $activeGroup->id)
+                ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId));
+            \App\Http\Controllers\TilawatiAttendanceController::applyPeriodFilter($attQuery, $filterMode, $filterDate, $filterMonth, $filterYear, $filterSemester);
+            $filteredAttendances = $attQuery->orderBy('session_date', 'asc')->get()->groupBy('student_id');
+
+            $studentRecaps = [];
+            foreach ($students as $st) {
+                $stAtts = $filteredAttendances->get($st->id, collect());
+                $hadir  = $stAtts->where('status', 'hadir')->count();
+                $sakit  = $stAtts->where('status', 'sakit')->count();
+                $izin   = $stAtts->where('status', 'izin')->count();
+                $alpha  = $stAtts->where('status', 'alpha')->count();
+                $passed = $stAtts->where('status', 'hadir')->where('is_passed', true)->count();
+                $repeat = $stAtts->where('status', 'hadir')->where('is_passed', false)->count();
+                $scored = $stAtts->where('status', 'hadir')->filter(fn($a) => $a->score !== null);
+                $avg    = $scored->isNotEmpty() ? round($scored->avg('score'), 1) : '-';
+                $rate   = $hadir > 0 ? round(($passed / $hadir) * 100) : 0;
+                $first  = $stAtts->first();
+                $last   = $stAtts->last();
+
+                $studentRecaps[$st->id] = [
+                    'hadir'        => $hadir,
+                    'sakit'        => $sakit,
+                    'izin'         => $izin,
+                    'alpha'        => $alpha,
+                    'passed'       => $passed,
+                    'repeat'       => $repeat,
+                    'avg_score'    => $avg,
+                    'passing_rate' => $rate,
+                    'first_pos'    => $first ? "{$first->jilid} ({$first->buku_label})" : '-',
+                    'last_pos'     => $last ? "{$last->jilid} ({$last->buku_label})" : '-',
+                ];
+            }
+
+            // Siapkan Pesan WhatsApp Harian jika sesi tanggal ini sudah ada
+            $whatsappMessage = '';
+            $waUrl = '';
+            if ($existingAttendances->isNotEmpty()) {
+                $summaryList = $students->map(function ($st) use ($existingAttendances) {
+                    $att = $existingAttendances->get($st->id);
+                    if (!$att) return null;
+                    return [
+                        'name'   => $st->name,
+                        'status' => $att->status,
+                        'score'  => $att->score,
+                        'action' => $att->action,
+                        'notes'  => $att->notes,
+                    ];
+                })->filter()->values()->toArray();
+
+                $whatsappMessage = \App\Http\Controllers\TilawatiAttendanceController::generateWhatsappMessage(
+                    $activeGroup,
+                    $sessionDate,
+                    $jilid,
+                    (int) $peragaStart,
+                    (int) $peragaEnd,
+                    (int) $bukuPage,
+                    (int) $bukuPageEnd,
+                    $summaryList,
+                    $user->name
+                );
+                $waUrl = "https://api.whatsapp.com/send?text=" . urlencode($whatsappMessage);
+            }
+
+            $monthNames = [
+                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+            ];
+
+            return view('tilawati.teacher_workspace', compact(
+                'myGroups', 'activeGroup', 'activeYear', 'academicYears', 'selectedYearId',
+                'students', 'today', 'sessionDate', 'activeTab', 'openShare',
+                'existingSession', 'existingAttendances', 'jilid', 'peragaStart', 'peragaEnd', 'bukuPage', 'bukuPageEnd',
+                'groupStats', 'recapStats', 'recapSessions', 'studentRecaps',
+                'filterMode', 'filterDate', 'filterMonth', 'filterYear', 'filterSemester', 'monthNames',
+                'whatsappMessage', 'waUrl'
+            ));
+        }
+
         // KHUSUS GURU TAHFIDZ: Langsung buka Ruang Halaqah Tahfidz (Daftar Siswa & Quick Setoran/Presensi/Share WA)
         if (!$isAdmin && $type === 'tahfidz') {
             $myGroups = MentoringGroup::where('type', 'tahfidz')
@@ -522,6 +701,15 @@ class MentoringGroupController extends Controller
 
         $typeLabel = $type === 'tilawati' ? 'Tilawati' : 'Tahfidz';
 
+        // Statistik ketercapaian per kelompok Tilawati untuk Admin/Kurikulum/Kepsek
+        $tilawatiGroupStats = [];
+        if ($type === 'tilawati') {
+            \App\Http\Controllers\TilawatiAttendanceController::ensureTableExists();
+            foreach ($groups as $grp) {
+                $tilawatiGroupStats[$grp->id] = \App\Http\Controllers\TilawatiAttendanceController::computeGroupStats($grp, $selectedYearId);
+            }
+        }
+
         return view('mentoring.index', compact(
             'groups',
             'type',
@@ -533,7 +721,8 @@ class MentoringGroupController extends Controller
             'totalStudentsInYear',
             'totalAssigned',
             'totalUnassigned',
-            'isAdmin'
+            'isAdmin',
+            'tilawatiGroupStats'
         ));
     }
 
@@ -614,9 +803,12 @@ class MentoringGroupController extends Controller
 
         $isMyGroup = ($group->mentor_user_id == $user->id) || (trim(strtolower($group->mentor_name)) == trim(strtolower($user->name)));
 
-        // Jika bukan admin dan merupakan kelompok tahfidz, arahkan langsung ke Ruang Halaqah Sederhana
+        // Jika bukan admin, arahkan langsung ke Workspace Guru masing-masing
         if (!$isAdmin && $group->type === 'tahfidz') {
             return redirect()->route('tahfidz-groups.index', ['group_id' => $group->id]);
+        }
+        if (!$isAdmin && $group->type === 'tilawati') {
+            return redirect()->route('tilawati-groups.index', ['group_id' => $group->id]);
         }
 
         $type = $group->type;

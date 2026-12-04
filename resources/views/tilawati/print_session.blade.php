@@ -57,7 +57,7 @@
             <td>{{ $group->mentor_name }}</td>
             <td style="font-weight: 700;">Materi Peraga</td>
             <td>:</td>
-            <td>Hal {{ $session->peraga_page_start }} s/d {{ $session->peraga_page_end }} (4 Hal)</td>
+            <td>{{ $session->peraga_label }} ({{ max(1, $session->peraga_page_end - $session->peraga_page_start + 1) }} Hal)</td>
         </tr>
         <tr>
             <td style="font-weight: 700;">Tahun Ajaran</td>
@@ -65,7 +65,8 @@
             <td>{{ $group->academicYear->name ?? '-' }}</td>
             <td style="font-weight: 700;">Buku Tilawati</td>
             <td>:</td>
-            <td>Halaman {{ $session->buku_page }} (1 Hal)</td>
+            @php $bukuEnd = $session->buku_page_end ?: $session->buku_page; @endphp
+            <td>{{ $session->buku_label }} ({{ max(1, $bukuEnd - $session->buku_page + 1) }} Hal)</td>
         </tr>
     </table>
 
@@ -73,7 +74,7 @@
         <thead>
             <tr>
                 <th style="width: 35px;">No</th>
-                <th>Nama Santri</th>
+                <th>Nama Siswa</th>
                 <th style="width: 60px;">Kelas</th>
                 <th style="width: 70px;">Presensi</th>
                 <th style="width: 60px;">Nilai</th>

@@ -81,7 +81,7 @@
     <div class="card" style="padding: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
         <div style="padding: 16px 22px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">
-                <i class="fas fa-table" style="color: #059669;"></i> Matriks Kehadiran & Ketuntasan Santri ({{ count($sessions) }} Pertemuan)
+                <i class="fas fa-table" style="color: #059669;"></i> Matriks Kehadiran & Ketuntasan Siswa ({{ count($sessions) }} Pertemuan)
             </h3>
             <span style="font-size: 0.78rem; color: #64748b;">
                 Simbol: <strong style="color: #15803d;">✓</strong> = Lanjut (≥ 70%) | <strong style="color: #b91c1c;">↻</strong> = Ulang (&lt; 70%) | <strong style="color: #b45309;">S/I/A</strong> = Sakit/Izin/Alpha
@@ -93,7 +93,7 @@
                 <thead>
                     <tr style="background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.8rem; text-transform: uppercase;">
                         <th style="padding: 12px 14px; width: 40px; text-align: center;">No</th>
-                        <th style="padding: 12px 14px; min-width: 180px;">Nama Santri</th>
+                        <th style="padding: 12px 14px; min-width: 180px;">Nama Siswa</th>
                         <th style="padding: 12px 14px; width: 70px; text-align: center;">Kelas</th>
                         
                         <!-- Kolom Tanggal Sesi -->

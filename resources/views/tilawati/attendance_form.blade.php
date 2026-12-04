@@ -115,7 +115,7 @@
             </h2>
             <div style="font-size: 0.86rem; opacity: 0.92; display: flex; gap: 14px; flex-wrap: wrap;">
                 <span><i class="fas fa-chalkboard-teacher"></i> Pembimbing: <strong>{{ $group->mentor_name }}</strong></span>
-                <span><i class="fas fa-users"></i> {{ $students->count() }} Santri</span>
+                <span><i class="fas fa-users"></i> {{ $students->count() }} Siswa</span>
                 <span><i class="fas fa-layer-group"></i> {{ $jilid }}</span>
             </div>
         </div>
@@ -139,8 +139,8 @@
                 <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px;">
                     <i class="fas fa-calendar-alt" style="color: #059669;"></i> Tanggal & Materi Pembelajaran Hari Ini
                 </h3>
-                <span style="font-size: 0.78rem; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    Aturan: 4 Hal Peraga & 1 Hal Buku
+                <span style="font-size: 0.78rem; color: #047857; background: #ecfdf5; padding: 4px 10px; border-radius: 8px; border: 1px solid #a7f3d0; font-weight: 700;">
+                    Acuan: 4 Hal Peraga & 1 Hal Buku (Fleksibel)
                 </span>
             </div>
 
@@ -167,34 +167,46 @@
                     </select>
                 </div>
 
-                <!-- 3. Alat Peraga (4 Halaman) -->
+                <!-- 3. Alat Peraga (Acuan 4 Halaman - Fleksibel) -->
                 <div>
                     <label style="display: block; font-weight: 800; font-size: 0.84rem; color: #0f172a; margin-bottom: 6px;">
-                        Alat Peraga (4 Halaman) <span style="color: #ef4444;">*</span>:
+                        Alat Peraga <span id="peraga_count_badge" style="color: #059669; font-weight: 800;">({{ max(1, $peragaEnd - $peragaStart + 1) }} Hal)</span> <span style="color: #ef4444;">*</span>:
                     </label>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <input type="number" min="1" max="200" name="peraga_page_start" id="peraga_start" required 
-                               value="{{ $peragaStart }}" oninput="updatePeragaEnd()"
+                        <input type="number" min="1" max="300" name="peraga_page_start" id="peraga_start" required 
+                               value="{{ $peragaStart }}" oninput="updatePeragaCount()"
                                placeholder="Hal" style="width: 75px; padding: 10px 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; font-weight: 800; text-align: center;">
                         <span style="font-weight: 800; color: #64748b;">s/d</span>
-                        <input type="number" min="1" max="200" name="peraga_page_end" id="peraga_end" required 
-                               value="{{ $peragaEnd }}"
+                        <input type="number" min="1" max="300" name="peraga_page_end" id="peraga_end" required 
+                               value="{{ $peragaEnd }}" oninput="updatePeragaCount()"
                                placeholder="Hal" style="width: 75px; padding: 10px 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; font-weight: 800; text-align: center;">
-                        <span style="font-size: 0.74rem; color: #047857; font-weight: 700;">(4 Halaman)</span>
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;">
+                        <button type="button" class="quick-preset-btn" onclick="setPeragaSpan(1)">1 Hal</button>
+                        <button type="button" class="quick-preset-btn" onclick="setPeragaSpan(2)">2 Hal</button>
+                        <button type="button" class="quick-preset-btn" onclick="setPeragaSpan(3)">3 Hal</button>
+                        <button type="button" class="quick-preset-btn" onclick="setPeragaSpan(4)">4 Hal</button>
                     </div>
                 </div>
 
-                <!-- 4. Buku Tilawati (1 Halaman) -->
+                <!-- 4. Buku Tilawati (Acuan 1 Halaman - Fleksibel/Percepatan) -->
                 <div>
                     <label style="display: block; font-weight: 800; font-size: 0.84rem; color: #0f172a; margin-bottom: 6px;">
-                        Buku Tilawati (1 Halaman) <span style="color: #ef4444;">*</span>:
+                        Buku Tilawati <span id="buku_count_badge" style="color: #2563eb; font-weight: 800;">({{ max(1, ($bukuPageEnd ?? $bukuPage) - $bukuPage + 1) }} Hal)</span> <span style="color: #ef4444;">*</span>:
                     </label>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-weight: 700; color: #64748b; font-size: 0.85rem;">Halaman:</span>
-                        <input type="number" min="1" max="100" name="buku_page" id="buku_page" required 
-                               value="{{ $bukuPage }}"
-                               style="width: 90px; padding: 10px 10px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 1rem; font-weight: 900; color: #0f172a; text-align: center;">
-                        <span style="font-size: 0.74rem; color: #2563eb; font-weight: 700;">(Individual)</span>
+                        <input type="number" min="1" max="300" name="buku_page" id="buku_page" required 
+                               value="{{ $bukuPage }}" oninput="syncBukuMin()"
+                               style="width: 75px; padding: 10px 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; font-weight: 900; color: #0f172a; text-align: center;">
+                        <span style="font-weight: 800; color: #64748b;">s/d</span>
+                        <input type="number" min="1" max="300" name="buku_page_end" id="buku_page_end" required 
+                               value="{{ $bukuPageEnd ?? $bukuPage }}" oninput="updateBukuCount()"
+                               style="width: 75px; padding: 10px 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; font-weight: 900; color: #0f172a; text-align: center;">
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap;">
+                        <button type="button" class="quick-preset-btn" onclick="setBukuSpan(1)">1 Hal</button>
+                        <button type="button" class="quick-preset-btn" onclick="setBukuSpan(2)">2 Hal (Percepatan)</button>
+                        <button type="button" class="quick-preset-btn" onclick="setBukuSpan(3)">3 Hal</button>
                     </div>
                 </div>
             </div>
@@ -207,10 +219,10 @@
             </div>
         </div>
 
-        <!-- Daftar Santri & Rubrik Penilaian Harian -->
+        <!-- Daftar Siswa & Rubrik Penilaian Harian -->
         <div style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 0;">
-                <i class="fas fa-user-graduate" style="color: #059669;"></i> Presensi & Evaluasi Capaian Santri
+                <i class="fas fa-user-graduate" style="color: #059669;"></i> Presensi & Evaluasi Capaian Siswa
             </h3>
             <div style="font-size: 0.8rem; color: #64748b;">
                 Standar: Nilai <strong>≥ 70% Lanjut</strong> | Nilai <strong>&lt; 70% Mengulang</strong>
@@ -227,7 +239,7 @@
             @endphp
             <div class="student-row-card" id="student_card_{{ $st->id }}">
                 
-                <!-- Kolom 1: Profil Santri -->
+                <!-- Kolom 1: Profil Siswa -->
                 <div>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <div style="width: 36px; height: 36px; border-radius: 10px; background: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">
@@ -313,10 +325,33 @@
 </div>
 
 <script>
-function updatePeragaEnd() {
+function updatePeragaCount() {
     const startVal = parseInt(document.getElementById('peraga_start').value) || 1;
-    // Otomatis 4 halaman alat peraga
-    document.getElementById('peraga_end').value = startVal + 3;
+    const endVal = parseInt(document.getElementById('peraga_end').value) || startVal;
+    const diff = Math.max(1, endVal - startVal + 1);
+    document.getElementById('peraga_count_badge').innerText = '(' + diff + ' Hal)';
+}
+function setPeragaSpan(span) {
+    const startVal = parseInt(document.getElementById('peraga_start').value) || 1;
+    document.getElementById('peraga_end').value = startVal + span - 1;
+    updatePeragaCount();
+}
+function syncBukuMin() {
+    const startVal = parseInt(document.getElementById('buku_page').value) || 1;
+    const endEl = document.getElementById('buku_page_end');
+    if (parseInt(endEl.value) < startVal) endEl.value = startVal;
+    updateBukuCount();
+}
+function updateBukuCount() {
+    const startVal = parseInt(document.getElementById('buku_page').value) || 1;
+    const endVal = parseInt(document.getElementById('buku_page_end').value) || startVal;
+    const diff = Math.max(1, endVal - startVal + 1);
+    document.getElementById('buku_count_badge').innerText = '(' + diff + ' Hal)';
+}
+function setBukuSpan(span) {
+    const startVal = parseInt(document.getElementById('buku_page').value) || 1;
+    document.getElementById('buku_page_end').value = startVal + span - 1;
+    updateBukuCount();
 }
 
 function evaluateStudentScore(studentId) {

@@ -318,7 +318,11 @@
                         <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Nama Kelompok</th>
                         <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Pembimbing / Mentor</th>
                         <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Target / Jenjang</th>
-                        <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Jadwal & Tempat</th>
+                        @if($type === 'tilawati')
+                            <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Ketercapaian & Progres</th>
+                        @else
+                            <th style="padding: 13px 16px; text-align: left; color: #475569; font-weight: 800;">Jadwal & Tempat</th>
+                        @endif
                         <th style="padding: 13px 16px; text-align: center; color: #475569; font-weight: 800;">Jumlah Siswa</th>
                         <th style="padding: 13px 16px; text-align: center; width: 230px; color: #475569; font-weight: 800;">Aksi</th>
                     </tr>
@@ -362,7 +366,20 @@
                                 @endif
                             </td>
                             <td style="padding: 14px 16px; color: #475569;">
-                                {{ $group->schedule ?? '-' }}
+                                @if($type === 'tilawati' && isset($tilawatiGroupStats[$group->id]))
+                                    @php $gs = $tilawatiGroupStats[$group->id]; @endphp
+                                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
+                                        <span style="background:#f1f5f9; color:#334155; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">{{ $gs['total_sessions'] }} Sesi</span>
+                                        <span style="background:#eff6ff; color:#1d4ed8; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">Hadir {{ $gs['attendance_rate'] }}%</span>
+                                        <span style="background:{{ $gs['passing_rate'] >= 70 ? '#dcfce7; color:#15803d' : '#fef3c7; color:#92400e' }}; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">Tuntas {{ $gs['passing_rate'] }}%</span>
+                                        <span style="background:#f5f3ff; color:#6d28d9; padding:2px 7px; border-radius:6px; font-size:0.74rem; font-weight:800;">Rata {{ $gs['avg_score'] }}</span>
+                                    </div>
+                                    <div style="font-size:0.74rem; color:#64748b;">
+                                        <i class="fas fa-bookmark" style="color:#059669;"></i> {{ $gs['latest_position'] }}
+                                    </div>
+                                @else
+                                    {{ $group->schedule ?? '-' }}
+                                @endif
                             </td>
                             <td style="padding: 14px 16px; text-align: center;">
                                 <span style="display: inline-block; background: #f1f5f9; color: #0f172a; padding: 4px 12px; border-radius: 8px; font-weight: 800; font-size: 0.86rem;">
@@ -375,6 +392,13 @@
                                     <a href="{{ $type === 'tilawati' ? route('tilawati-groups.show', $group->id) : route('tahfidz-groups.show', $group->id) }}" class="btn-action-header btn-blue" style="padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; font-weight: 700;" title="Kelola Anggota Siswa">
                                         <i class="fas fa-users"></i> {{ $isAdmin ? 'Siswa' : 'Daftar' }}
                                     </a>
+
+                                    @if($type === 'tilawati')
+                                        <!-- Absensi & Rekap Tilawati -->
+                                        <a href="{{ route('tilawati.attendance.index', ['group' => $group->id]) }}" class="btn-action-header" style="background: #059669; color: white; padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; font-weight: 700;" title="Rekap, Statistik & Absensi Tilawati">
+                                            <i class="fas fa-chart-bar"></i> Rekap
+                                        </a>
+                                    @endif
 
                                     @if($type === 'tahfidz')
                                         <!-- Absensi Sesi -->
@@ -469,12 +493,35 @@
                         @endif
                     </div>
 
+                    @if($type === 'tilawati' && isset($tilawatiGroupStats[$group->id]))
+                        @php $gs = $tilawatiGroupStats[$group->id]; @endphp
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:0.76rem;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                                <span style="font-weight:800; color:#334155;">{{ $gs['total_sessions'] }} Sesi</span>
+                                <span>•</span>
+                                <span style="font-weight:800; color:#1d4ed8;">Hadir {{ $gs['attendance_rate'] }}%</span>
+                                <span>•</span>
+                                <span style="font-weight:800; color:#059669;">Tuntas {{ $gs['passing_rate'] }}%</span>
+                                <span>•</span>
+                                <span style="font-weight:800; color:#6d28d9;">Rata {{ $gs['avg_score'] }}</span>
+                            </div>
+                            <div style="color:#64748b;"><i class="fas fa-bookmark" style="color:#059669;"></i> {{ $gs['latest_position'] }}</div>
+                        </div>
+                    @endif
+
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
                         <a href="{{ $type === 'tilawati' ? route('tilawati-groups.show', $group->id) : route('tahfidz-groups.show', $group->id) }}" 
                            class="btn-action-header btn-blue" 
                            style="padding: 7px 10px; font-size: 0.78rem; text-align: center; justify-content: center; border-radius: 8px; font-weight: 700;">
                             <i class="fas fa-users"></i> Siswa
                         </a>
+                        @if($type === 'tilawati')
+                            <a href="{{ route('tilawati.attendance.index', ['group' => $group->id]) }}" 
+                               class="btn-action-header" 
+                               style="background: #059669; color: white; padding: 7px 10px; font-size: 0.78rem; text-align: center; justify-content: center; border-radius: 8px; font-weight: 700;">
+                                <i class="fas fa-chart-bar"></i> Rekap
+                            </a>
+                        @endif
                         @if($type === 'tahfidz')
                             <a href="{{ route('tahfidz.attendance.index', ['group' => $group->id]) }}" 
                                class="btn-action-header" 
