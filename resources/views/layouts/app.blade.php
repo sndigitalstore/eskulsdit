@@ -1086,6 +1086,14 @@
                             <span>Absensi Pembina</span>
                         </a>
                     </li>
+                    @if(Auth::user()->role === 'admin')
+                    <li class="nav-subitem">
+                        <a href="{{ route('eskul-honorarium.index') }}" class="nav-sublink {{ request()->is('eskul-honorarium*') ? 'active' : '' }}">
+                            <i class="fas fa-money-bill-wave" style="color: #059669;"></i>
+                            <span>Honorarium Pembina</span>
+                        </a>
+                    </li>
+                    @endif
                     <li class="nav-subitem">
                         <a href="{{ route('eskuls.jurnal.monitor') }}" class="nav-sublink {{ request()->is('eskuls/jurnal-monitor*', 'eskuls/*/jurnal*') ? 'active' : '' }}">
                             <i class="fas fa-book-open" style="color: #10b981;"></i>

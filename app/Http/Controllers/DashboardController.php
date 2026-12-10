@@ -469,14 +469,19 @@ class DashboardController extends Controller
             }
         }
 
-        // 6. Eskul Attendance Compliance Check (Missing Dates)
+        // 6. Eskul Attendance Compliance Check (Missing Dates) & Honorarium Pembina Bulan Ini
         $missingDates = [];
         $teacherEskul = null;
+        $coachHonorSummary = null;
         if ($isTeacher && $teacherEskulId) {
             $teacherEskul = Eskul::find($teacherEskulId);
             if ($teacherEskul) {
                 $missingDates = $teacherEskul->getMissingAttendanceDates(30);
             }
+        }
+        if ($isTeacher) {
+            $honorCalc = \App\Http\Controllers\EskulHonorariumController::calculateMonthlyHonor((int) date('n'), (int) date('Y'), $user->id);
+            $coachHonorSummary = $honorCalc['rows'][0] ?? null;
         }
 
         // 7. Kelompok Mentoring (Tilawati & Tahfidz) untuk Guru
@@ -774,7 +779,7 @@ class DashboardController extends Controller
             'homeroomUnregisteredList', 'homeroomEskulDistribution',
             'homeroomMunaqosahResults', 'homeroomUpcomingExams', 'homeroomMunaqosahStats',
             
-            'missingDates', 'teacherEskul',
+            'missingDates', 'teacherEskul', 'coachHonorSummary',
             
             'myTilawatiGroups', 'myTahfidzGroups', 'myMentoringStudentCount', 'mentorMunaqosahResults',
             'mySubjects', 'mySubjectsCount', 'teacherRoleCount',

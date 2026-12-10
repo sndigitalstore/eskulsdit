@@ -199,6 +199,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/teacher-attendance/export', [\App\Http\Controllers\TeacherAttendanceController::class, 'export'])->name('teacher-attendance.export');
         Route::resource('teacher-attendance', \App\Http\Controllers\TeacherAttendanceController::class)->only(['index', 'store', 'destroy']);
 
+        // Honorarium Pembina Eskul (Hanya Kesiswaan / Admin)
+        Route::get('/eskul-honorarium', [\App\Http\Controllers\EskulHonorariumController::class, 'index'])->name('eskul-honorarium.index');
+        Route::post('/eskul-honorarium/defaults', [\App\Http\Controllers\EskulHonorariumController::class, 'updateDefaults'])->name('eskul-honorarium.defaults');
+        Route::post('/eskul-honorarium/coach/{user}', [\App\Http\Controllers\EskulHonorariumController::class, 'updateCoachRate'])->name('eskul-honorarium.coach-rate');
+        Route::post('/eskul-honorarium/payment/{user}', [\App\Http\Controllers\EskulHonorariumController::class, 'savePayment'])->name('eskul-honorarium.payment');
+        Route::get('/eskul-honorarium/print', [\App\Http\Controllers\EskulHonorariumController::class, 'print'])->name('eskul-honorarium.print');
+
         Route::get('/grades/import', [\App\Http\Controllers\GradeImportController::class, 'index'])->name('grades.import');
         Route::post('/grades/import/template', [\App\Http\Controllers\GradeImportController::class, 'downloadTemplate'])->name('grades.import.template');
         Route::post('/grades/import/process', [\App\Http\Controllers\GradeImportController::class, 'import'])->name('grades.import.process');

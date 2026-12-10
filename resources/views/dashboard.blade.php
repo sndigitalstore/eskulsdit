@@ -317,6 +317,44 @@
     <i class="fas fa-chart-line decor-icon" style="position: absolute; right: -15px; bottom: -25px; font-size: 9.5rem; color: rgba(99, 102, 241, 0.04);"></i>
 </div>
 
+{{-- HONORARIUM PEMBINA ESKUL BULAN INI (KHUSUS AKUN PEMBINA) --}}
+@if(isset($coachHonorSummary) && $coachHonorSummary)
+    <div class="card" style="background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%); color: white; border-radius: 20px; padding: 20px 24px; margin-bottom: 22px; box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.28); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9;">
+                    Honorarium Pembina • {{ now()->translatedFormat('F Y') }}
+                </div>
+                <div style="font-size: 1.65rem; font-weight: 900; margin: 2px 0;">
+                    Rp {{ number_format($coachHonorSummary['total_amount'], 0, ',', '.') }}
+                </div>
+                <div style="font-size: 0.82rem; opacity: 0.92;">
+                    <strong>{{ $coachHonorSummary['sessions_count'] }}x Pertemuan Hadir</strong>
+                    &times; Rp {{ number_format($coachHonorSummary['rate'], 0, ',', '.') }}
+                    ({{ $coachHonorSummary['coach_type'] === 'external' ? 'Guru Luar' : 'Guru Internal' }})
+                    @if($coachHonorSummary['bonus'] > 0)
+                        &bull; Bonus +Rp {{ number_format($coachHonorSummary['bonus'], 0, ',', '.') }}
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div style="text-align: right;">
+            @if($coachHonorSummary['status'] === 'paid')
+                <span style="background: #dcfce7; color: #15803d; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-check-circle"></i> Sudah Dibayar
+                </span>
+            @else
+                <span style="background: rgba(255,255,255,0.2); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-clock"></i> Akumulasi Berjalan
+                </span>
+            @endif
+        </div>
+    </div>
+@endif
+
 {{-- PENGINGAT DEWAN MUNAQISY (KHUSUS AKUN PENGUJI) --}}
 @if(($isMunaqisyExaminer ?? false) && isset($myUpcomingExams) && $myUpcomingExams->isNotEmpty())
     <div class="card" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: white; border-radius: 20px; padding: 22px 24px; margin-bottom: 25px; box-shadow: 0 10px 25px -5px rgba(49, 46, 129, 0.25); border: 1.5px solid #6366f1; position: relative; overflow: hidden;">
