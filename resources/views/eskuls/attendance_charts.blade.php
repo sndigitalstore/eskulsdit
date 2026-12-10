@@ -1714,18 +1714,18 @@
     @endphp
     <div class="print-signatures print-only">
         <div class="sig-col">
+            <p>&nbsp;</p>
+            <p class="sig-title" style="margin-top: 3px;">Mengetahui,<br><b>Kepala SDIT AN NADZIR</b></p>
+            <div class="sig-space"></div>
+            <p class="sig-name">{{ $headmasterName }}</p>
+        </div>
+        <div class="sig-col">
             <p>Cinangka, {{ now()->translatedFormat('d F Y') }}</p>
             <p class="sig-title" style="margin-top: 3px;">
                 {{ $isTeacherOnly ? 'Pembina Ekstrakurikuler,' : 'Koordinator Ekstrakurikuler,' }}
             </p>
             <div class="sig-space"></div>
             <p class="sig-name">{{ $isTeacherOnly ? (auth()->user()->name ?? 'Pembina Eskul') : 'Najibudin, S.Pd' }}</p>
-        </div>
-        <div class="sig-col">
-            <p>&nbsp;</p>
-            <p class="sig-title" style="margin-top: 3px;">Mengetahui,<br><b>Kepala SDIT AN NADZIR</b></p>
-            <div class="sig-space"></div>
-            <p class="sig-name">{{ $headmasterName }}</p>
         </div>
     </div>
 
