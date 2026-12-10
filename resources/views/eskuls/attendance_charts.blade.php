@@ -860,6 +860,8 @@
         .sig-col {
             text-align: center;
             width: 250px;
+            display: flex;
+            flex-direction: column;
         }
 
         .sig-col p {
@@ -870,6 +872,7 @@
 
         .sig-space {
             height: 60px;
+            margin-top: auto;
         }
 
         .sig-name {
