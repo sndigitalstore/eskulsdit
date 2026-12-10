@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <title>Daftar Honorarium Pembina Eskul - {{ $monthNames[$month] }} {{ $year }}</title>
     <style>
-        @page { size: A4 portrait; margin: 12mm 15mm; }
-        body { font-family: 'Times New Roman', serif; font-size: 10pt; color: #000; margin: 0; padding: 0; }
+        @page { size: A4 landscape; margin: 10mm 14mm; }
+        body { font-family: 'Times New Roman', serif; font-size: 10pt; color: #000; margin: 0; padding: 0; background: #f1f5f9; }
         .no-print { background: #1e293b; color: white; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; font-family: sans-serif; }
         .btn { padding: 8px 16px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
-        .page { width: 210mm; margin: 16px auto; background: white; padding: 10mm; box-sizing: border-box; }
+        .page { width: 297mm; min-height: 210mm; margin: 16px auto; background: white; padding: 10mm 14mm; box-sizing: border-box; box-shadow: 0 0 15px rgba(0,0,0,0.08); }
         .kop { border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; }
         .kop img { width: 62px; }
         .kop-text { flex: 1; text-align: center; }
