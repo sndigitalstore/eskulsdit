@@ -1714,8 +1714,8 @@
     @endphp
     <div class="print-signatures print-only">
         <div class="sig-col">
-            <p>&nbsp;</p>
-            <p class="sig-title" style="margin-top: 3px;">Mengetahui,<br><b>Kepala SDIT AN NADZIR</b></p>
+            <p>Mengetahui,</p>
+            <p class="sig-title" style="margin-top: 3px;"><b>Kepala Sekolah</b></p>
             <div class="sig-space"></div>
             <p class="sig-name">{{ $headmasterName }}</p>
         </div>
