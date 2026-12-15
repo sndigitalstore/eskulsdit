@@ -773,7 +773,16 @@
             <span style="font-size:0.74rem; color:var(--slate-500); font-weight:700;"><i class="fas fa-hand-pointer"></i> Geser</span>
         </div>
 
-        <div class="h-scroll">
+        <div class="h-scroll" id="galleryTrack" style="scroll-snap-type: none;">
+            @foreach($cfg['photos'] as $p)
+            <div class="photo-card" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+                <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
+                <div class="photo-overlay">
+                    <span class="photo-tag">{{ $p['tag'] }}</span>
+                    <div class="photo-caption">{{ $p['caption'] }}</div>
+                </div>
+            </div>
+            @endforeach
             @foreach($cfg['photos'] as $p)
             <div class="photo-card" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
                 <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
@@ -986,6 +995,33 @@ function closeVideoModal() {
     document.getElementById('videoFrame').src = '';
     document.getElementById('videoModal').style.display = 'none';
 }
+
+// Auto-scroll lembut ke kiri untuk Galeri Foto Kegiatan (jeda saat disentuh/hover)
+(function() {
+    const track = document.getElementById('galleryTrack');
+    if (!track) return;
+    let paused = false;
+    let pos = 0;
+    const speed = 0.45; // pelan & elegan
+
+    track.addEventListener('mouseenter', () => { paused = true; });
+    track.addEventListener('mouseleave', () => { paused = false; pos = track.scrollLeft; });
+    track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+    track.addEventListener('touchend', () => {
+        setTimeout(() => { pos = track.scrollLeft; paused = false; }, 1200);
+    }, { passive: true });
+
+    function step() {
+        if (!paused && track.scrollWidth > track.clientWidth) {
+            pos += speed;
+            const half = track.scrollWidth / 2;
+            if (pos >= half) pos = 0;
+            track.scrollLeft = pos;
+        }
+        requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+})();
 </script>
 </body>
 </html>
