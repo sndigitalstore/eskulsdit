@@ -141,12 +141,18 @@ class LandingPageController extends Controller
 
         $config = self::getConfig();
         if ($request->hasFile('hero_image')) {
-            if (!empty($config['hero_image_storage'])) {
-                Storage::disk('public')->delete($config['hero_image_storage']);
+            if (!empty($config['hero_image_storage']) && file_exists(public_path($config['hero_image_storage']))) {
+                @unlink(public_path($config['hero_image_storage']));
             }
-            $heroPath = $request->file('hero_image')->store('landing', 'public');
-            $config['hero_image'] = asset('storage/' . $heroPath);
-            $config['hero_image_storage'] = $heroPath;
+            $dir = public_path('uploads/landing');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $file = $request->file('hero_image');
+            $filename = 'hero_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+            $file->move($dir, $filename);
+            $config['hero_image'] = '/uploads/landing/' . $filename;
+            $config['hero_image_storage'] = 'uploads/landing/' . $filename;
         }
 
         $config['hero_badge']    = $request->hero_badge;
@@ -177,11 +183,18 @@ class LandingPageController extends Controller
             'caption' => 'required|string|max:140',
         ]);
 
-        $path = $request->file('photo')->store('landing', 'public');
+        $dir = public_path('uploads/landing');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $file = $request->file('photo');
+        $filename = 'photo_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+        $file->move($dir, $filename);
+
         $config = self::getConfig();
         $config['photos'][] = [
-            'url'     => asset('storage/' . $path),
-            'storage' => $path,
+            'url'     => '/uploads/landing/' . $filename,
+            'storage' => 'uploads/landing/' . $filename,
             'tag'     => $request->tag,
             'caption' => $request->caption,
         ];
@@ -198,7 +211,12 @@ class LandingPageController extends Controller
         $config = self::getConfig();
         if (isset($config['photos'][$index])) {
             if (!empty($config['photos'][$index]['storage'])) {
-                Storage::disk('public')->delete($config['photos'][$index]['storage']);
+                $rel = $config['photos'][$index]['storage'];
+                if (file_exists(public_path($rel))) {
+                    @unlink(public_path($rel));
+                } else {
+                    Storage::disk('public')->delete($rel);
+                }
             }
             array_splice($config['photos'], (int) $index, 1);
             $this->saveConfig($config);
