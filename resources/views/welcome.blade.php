@@ -12,19 +12,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root {
-            --emerald-950: #022c22;
-            --emerald-900: #064e3b;
-            --emerald-800: #065f46;
+            --forest-950:  #0f2d1d;
+            --forest-900:  #15422b;
+            --forest-800:  #1b4d33;
+            --lime-300:    #d9f99d;
+            --lime-400:    #bef264;
             --emerald-600: #059669;
-            --emerald-500: #10b981;
             --emerald-50:  #ecfdf5;
-            --gold-600:    #d97706;
             --gold-500:    #f59e0b;
-            --gold-100:    #fef3c7;
             --slate-900:   #0f172a;
             --slate-700:   #334155;
             --slate-500:   #64748b;
-            --bg:          #f8fafc;
+            --bg:          #f7f9f4;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -115,103 +114,147 @@
         }
         .nav-login-btn:active { transform: scale(0.96); }
 
-        /* Hero Section */
+        /* Hero Card (Floating Rounded Card with Photo + Forest Gradient) */
+        .hero-wrap {
+            padding: 12px 14px 16px;
+        }
         .hero {
-            background: linear-gradient(155deg, var(--emerald-950) 0%, var(--emerald-800) 58%, #0d9488 100%);
+            background: linear-gradient(175deg, rgba(15, 45, 29, 0.94) 0%, rgba(21, 66, 43, 0.86) 55%, rgba(15, 45, 29, 0.72) 100%),
+                        url('https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;
             color: white;
-            padding: 34px 20px 40px;
+            padding: 26px 20px 22px;
             position: relative;
             overflow: hidden;
-            border-bottom-left-radius: 28px;
-            border-bottom-right-radius: 28px;
-        }
-        .hero::before {
-            content: '';
-            position: absolute;
-            width: 240px;
-            height: 240px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
-            top: -60px;
-            right: -60px;
-            pointer-events: none;
+            border-radius: 28px;
+            box-shadow: 0 18px 36px rgba(15, 45, 29, 0.22);
         }
         .hero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            backdrop-filter: blur(6px);
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
             padding: 6px 14px;
             border-radius: 30px;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            color: #fef08a;
-            margin-bottom: 14px;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+        .hero-badge-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--lime-400);
+            box-shadow: 0 0 8px var(--lime-400);
         }
         .hero h1 {
-            margin: 0 0 10px;
-            font-size: 1.78rem;
+            margin: 0 0 12px;
+            font-size: 1.85rem;
             font-weight: 900;
-            line-height: 1.2;
-            letter-spacing: -0.5px;
-        }
-        .hero h1 span {
-            color: #fcd34d;
+            line-height: 1.15;
+            letter-spacing: -0.6px;
         }
         .hero p {
             margin: 0 0 22px;
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.88);
         }
         .hero-cta-group {
             display: flex;
             flex-direction: column;
+            align-items: flex-start;
             gap: 10px;
+            margin-bottom: 24px;
         }
         @media (min-width: 768px) {
-            .hero { padding: 48px 40px; }
-            .hero h1 { font-size: 2.3rem; }
+            .hero-wrap { padding: 20px 40px; }
+            .hero { padding: 44px 36px 32px; }
+            .hero h1 { font-size: 2.35rem; }
             .hero-cta-group { flex-direction: row; }
         }
-        .btn-cta-gold {
+        .btn-cta-lime {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            min-height: 50px;
-            padding: 13px 22px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: white;
+            min-height: 48px;
+            padding: 12px 24px;
+            border-radius: 999px;
+            background: var(--lime-300);
+            color: var(--forest-950);
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             text-decoration: none;
-            box-shadow: 0 10px 24px rgba(217, 119, 6, 0.35);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            transition: transform 0.15s ease;
         }
-        .btn-cta-gold:active { transform: scale(0.97); }
+        .btn-cta-lime:active { transform: scale(0.96); }
         .btn-cta-glass {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-height: 48px;
-            padding: 12px 20px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.28);
+            min-height: 46px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            background: rgba(15, 45, 29, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(8px);
             color: white;
             font-weight: 700;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             text-decoration: none;
-            transition: transform 0.18s ease;
+            transition: transform 0.15s ease;
         }
-        .btn-cta-glass:active { transform: scale(0.97); }
+        .btn-cta-glass:active { transform: scale(0.96); }
+        .hero-smile-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 45, 29, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            padding: 8px 14px 8px 8px;
+            border-radius: 16px;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            float: right;
+        }
+        .hero-smile-icon {
+            width: 30px; height: 30px; border-radius: 10px;
+            background: var(--lime-300); color: var(--forest-950);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem;
+        }
+        .stats-strip {
+            margin: 0 14px 8px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            padding: 14px 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        }
+        @media (min-width: 768px) {
+            .stats-strip { margin: 0 40px 12px; padding: 18px 16px; }
+        }
+        .stat-item { border-right: 1px solid #f1f5f9; padding: 0 6px; }
+        .stat-item:last-child { border-right: none; }
+        .stat-ico {
+            width: 32px; height: 32px; border-radius: 10px;
+            background: #f1f5f9; color: var(--forest-900);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; margin-bottom: 6px;
+        }
+        .stat-val { font-weight: 900; font-size: 1.08rem; color: var(--slate-900); }
+        .stat-lbl { font-size: 0.68rem; color: var(--slate-500); font-weight: 600; margin-top: 2px; }
 
         /* Section Base */
         .sec {
@@ -460,34 +503,39 @@
             .cta-banner { margin: 10px 40px 36px; padding: 34px; }
         }
 
-        /* Sticky Mobile Bottom Bar (Thumb Zone) */
+        /* Sticky Mobile Bottom Nav (4 Tab Ramah Jempol) */
         .mobile-sticky-bar {
             position: fixed;
             bottom: 0; left: 0; right: 0;
             z-index: 60;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
             border-top: 1px solid #e2e8f0;
-            padding: 10px 14px;
+            padding: 8px 10px;
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 10px;
-            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
         }
-        .sticky-btn-register {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            min-height: 46px; border-radius: 14px;
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: white; font-weight: 800; font-size: 0.88rem; text-decoration: none;
-            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        .nav-tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--slate-500);
+            font-size: 0.7rem;
+            font-weight: 700;
         }
-        .sticky-btn-login {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            min-height: 46px; border-radius: 14px;
-            background: var(--emerald-50); color: var(--emerald-800);
-            border: 1.5px solid #a7f3d0;
-            font-weight: 800; font-size: 0.84rem; text-decoration: none;
+        .nav-tab-item.active {
+            background: var(--emerald-50);
+            color: var(--forest-900);
+            font-weight: 800;
         }
+        .nav-tab-item i { font-size: 1rem; }
 
         /* Smooth Scroll Reveal Animation */
         .reveal {
@@ -529,24 +577,52 @@
     </header>
 
     {{-- 1. HERO SECTION --}}
-    <section class="hero">
-        <div class="hero-badge">
-            <i class="fas fa-sparkles"></i> {{ $cfg['hero_badge'] }}
+    <div id="beranda" class="hero-wrap">
+        <section class="hero">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span> {{ $cfg['hero_badge'] }}
+            </div>
+            <h1>{{ $cfg['tagline'] }}</h1>
+            <p>{{ $cfg['hero_desc'] }}</p>
+            <div class="hero-cta-group">
+                <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-lime">
+                    Daftar Sekarang <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#smile" class="btn-cta-glass">
+                    <i class="fas fa-home"></i> Profil Sekolah
+                </a>
+            </div>
+            <div style="overflow:hidden;">
+                <a href="#smile" class="hero-smile-pill">
+                    <span class="hero-smile-icon"><i class="fas fa-sparkles"></i></span>
+                    <span>Tumbuh dengan SMILE</span>
+                    <i class="fas fa-chevron-right" style="font-size:0.72rem; opacity:0.8;"></i>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    {{-- 1B. STATISTIK SINGKAT --}}
+    <div class="stats-strip reveal">
+        <div class="stat-item">
+            <div class="stat-ico"><i class="fas fa-users"></i></div>
+            <div class="stat-val">350+</div>
+            <div class="stat-lbl">Siswa Aktif</div>
         </div>
-        <h1>{{ $cfg['tagline'] }}</h1>
-        <p>{{ $cfg['hero_desc'] }}</p>
-        <div class="hero-cta-group">
-            <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-gold">
-                <i class="fas fa-user-plus"></i> Daftar Sekarang (PPDB Online)
-            </a>
-            <a href="#program" class="btn-cta-glass">
-                <i class="fas fa-compass"></i> Jelajahi Program Kami
-            </a>
+        <div class="stat-item">
+            <div class="stat-ico"><i class="fas fa-award"></i></div>
+            <div class="stat-val">A</div>
+            <div class="stat-lbl">Akreditasi</div>
         </div>
-    </section>
+        <div class="stat-item">
+            <div class="stat-ico"><i class="fas fa-sparkles"></i></div>
+            <div class="stat-val">20+</div>
+            <div class="stat-lbl">Ekstrakurikuler</div>
+        </div>
+    </div>
 
     {{-- 2. S.M.I.L.E --}}
-    <section class="sec reveal">
+    <section id="smile" class="sec reveal">
         <div class="sec-head">
             <div class="sec-kicker">Karakter Utama Siswa</div>
             <h2 class="sec-title"><span style="color: var(--emerald-600);">S.M.I.L.E</span></h2>
@@ -622,7 +698,7 @@
     </section>
 
     {{-- 4. GALERI FOTO KEGIATAN (SWIPEABLE) --}}
-    <section class="sec reveal" style="background: #f8fafc;">
+    <section id="kabar" class="sec reveal" style="background: #f8fafc;">
         <div class="sec-head" style="display:flex; justify-content:space-between; align-items:flex-end;">
             <div>
                 <div class="sec-kicker">Momen Kebahagiaan Siswa</div>
@@ -699,20 +775,24 @@
 
 </div>
 
-{{-- Sticky Bottom Bar Khusus HP (Ramah Jempol) --}}
+{{-- Sticky Bottom Bar Khusus HP (4 Tab Ramah Jempol) --}}
 <div class="mobile-sticky-bar">
-    <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="sticky-btn-register">
-        <i class="fas fa-user-plus"></i> Daftar Sekarang
+    <a href="#beranda" class="nav-tab-item active">
+        <i class="fas fa-home"></i>
+        <span>Beranda</span>
     </a>
-    @auth
-        <a href="{{ route('dashboard') }}" class="sticky-btn-login">
-            <i class="fas fa-th-large"></i> Dashboard
-        </a>
-    @else
-        <a href="{{ route('login') }}" class="sticky-btn-login">
-            <i class="fas fa-sign-in-alt"></i> Login
-        </a>
-    @endauth
+    <a href="#program" class="nav-tab-item">
+        <i class="fas fa-compass"></i>
+        <span>Jelajahi</span>
+    </a>
+    <a href="#kabar" class="nav-tab-item">
+        <i class="fas fa-images"></i>
+        <span>Kabar</span>
+    </a>
+    <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="nav-tab-item" style="color: var(--forest-900); font-weight: 800;">
+        <i class="fas fa-calendar-check" style="color: var(--emerald-600);"></i>
+        <span>Daftar</span>
+    </a>
 </div>
 
 {{-- Modal Lightbox Foto --}}
