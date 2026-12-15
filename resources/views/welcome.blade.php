@@ -814,10 +814,10 @@
             @endforeach
         </div>
 
-        {{-- Testimoni Tulisan --}}
-        <div class="h-scroll">
+        {{-- Testimoni Tulisan (Tampilan Ke Bawah) --}}
+        <div class="testi-vertical-list" style="display:flex; flex-direction:column; gap:12px;">
             @foreach($cfg['testimonials'] as $t)
-            <div class="testi-card">
+            <div class="testi-card" style="flex:none; width:100%;">
                 <div>
                     <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                     <p class="testi-quote">"{{ $t['quote'] }}"</p>
