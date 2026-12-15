@@ -537,16 +537,71 @@
         }
         .nav-tab-item i { font-size: 1rem; }
 
+        /* Lively Keyframe Animations */
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.7); }
+            50% { box-shadow: 0 0 0 6px rgba(190, 242, 100, 0); }
+        }
+        @keyframes shimmerSweep {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
         /* Smooth Scroll Reveal Animation */
         .reveal {
             opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(22px) scale(0.98);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .reveal.visible {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
         }
+        .hero-badge-dot { animation: pulseGlow 2s infinite; }
+        .hero-smile-pill { animation: floatGentle 3.6s ease-in-out infinite; }
+        .btn-cta-lime { position: relative; overflow: hidden; }
+        .btn-cta-lime::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+            transform: skewX(-20deg);
+            animation: shimmerSweep 3.2s infinite;
+        }
+        .smile-letter, .prog-icon, .stat-ico, .nav-tab-item i {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+        .smile-card:hover .smile-letter, .smile-card:active .smile-letter,
+        .prog-card:hover .prog-icon, .prog-card:active .prog-icon,
+        .stat-item:hover .stat-ico {
+            transform: scale(1.12) rotate(-5deg);
+        }
+        .prog-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%) !important;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.06);
+        }
+        .prog-card::after {
+            content: '';
+            position: absolute;
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+            bottom: -20px; right: -20px;
+            pointer-events: none;
+        }
+        .sec-luxury {
+            background: radial-gradient(circle at top right, rgba(217, 249, 157, 0.22), transparent 55%),
+                        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        }
+        details[open] { border-color: var(--emerald-500) !important; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.08); }
+        details[open] summary i { transform: rotate(180deg); transition: transform 0.25s ease; }
     </style>
 </head>
 <body>
@@ -621,7 +676,7 @@
     </div>
 
     {{-- 2. S.M.I.L.E --}}
-    <section id="smile" class="sec reveal">
+    <section id="smile" class="sec sec-luxury reveal">
         <div class="sec-head">
             <div class="sec-kicker">Karakter Utama Siswa</div>
             <h2 class="sec-title"><span style="color: var(--emerald-600);">S.M.I.L.E</span></h2>
