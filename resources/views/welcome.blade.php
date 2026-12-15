@@ -179,16 +179,16 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            min-height: 48px;
-            padding: 12px 24px;
+            gap: 8px;
+            min-height: 40px;
+            padding: 9px 18px;
             border-radius: 999px;
             background: var(--lime-300);
             color: var(--forest-950);
             font-weight: 800;
-            font-size: 0.92rem;
+            font-size: 0.84rem;
             text-decoration: none;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
             transition: transform 0.15s ease;
         }
         .btn-cta-lime:active { transform: scale(0.96); }
@@ -310,15 +310,15 @@
             width: 46px;
             height: 46px;
             border-radius: 14px;
-            background: linear-gradient(135deg, var(--emerald-800), var(--emerald-600));
-            color: #fef08a;
+            background: linear-gradient(135deg, var(--forest-900), var(--emerald-600));
+            color: #ffffff;
             font-size: 1.35rem;
             font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 6px 14px rgba(5, 150, 105, 0.22);
+            box-shadow: 0 6px 14px rgba(21, 66, 43, 0.2);
         }
         .smile-word {
             font-weight: 800;
@@ -553,6 +553,8 @@
 
 @php
     $cfg = \App\Http\Controllers\LandingPageController::getConfig();
+    $liveStudentCount = \App\Models\Student::activeYear()->active()->count();
+    $liveEskulCount = \App\Models\Eskul::activeYear()->count();
 @endphp
 <div class="app-shell">
 
@@ -588,9 +590,6 @@
                 <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-lime">
                     Daftar Sekarang <i class="fas fa-arrow-right"></i>
                 </a>
-                <a href="#smile" class="btn-cta-glass">
-                    <i class="fas fa-home"></i> Profil Sekolah
-                </a>
             </div>
             <div style="overflow:hidden;">
                 <a href="#smile" class="hero-smile-pill">
@@ -602,21 +601,21 @@
         </section>
     </div>
 
-    {{-- 1B. STATISTIK SINGKAT --}}
+    {{-- 1B. STATISTIK SINGKAT (REAL-TIME DB) --}}
     <div class="stats-strip reveal">
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-users"></i></div>
-            <div class="stat-val">350+</div>
+            <div class="stat-val">{{ number_format($liveStudentCount, 0, ',', '.') }}</div>
             <div class="stat-lbl">Siswa Aktif</div>
         </div>
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-award"></i></div>
-            <div class="stat-val">A</div>
+            <div class="stat-val">{{ $cfg['accreditation'] ?? 'A' }}</div>
             <div class="stat-lbl">Akreditasi</div>
         </div>
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-sparkles"></i></div>
-            <div class="stat-val">20+</div>
+            <div class="stat-val">{{ $liveEskulCount }}</div>
             <div class="stat-lbl">Ekstrakurikuler</div>
         </div>
     </div>

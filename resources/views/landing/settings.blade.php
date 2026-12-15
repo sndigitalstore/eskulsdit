@@ -42,6 +42,10 @@
                     <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link Pendaftaran (Admisi)</label>
                     <input type="url" name="admisi_url" value="{{ $config['admisi_url'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; box-sizing:border-box;">
                 </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Akreditasi Sekolah</label>
+                    <input type="text" name="accreditation" value="{{ $config['accreditation'] ?? 'A' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:800; box-sizing:border-box;">
+                </div>
             </div>
             <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Tagline Utama</label>

@@ -23,8 +23,9 @@ class LandingPageController extends Controller
             'hero_badge' => 'Penerimaan Peserta Didik Baru',
             'tagline'    => 'Sekolah Bahagia dengan Mimpi Luar Biasa',
             'hero_desc'  => "Membentuk generasi Qur'ani yang berakhlak mulia, cerdas, berjiwa pemimpin, dan peduli lingkungan bersama SDIT AN NADZIR.",
-            'admisi_url' => 'https://admisi.annadzir.sch.id',
-            'cta_title'  => 'Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?',
+            'admisi_url'    => 'https://admisi.annadzir.sch.id',
+            'accreditation' => 'A',
+            'cta_title'     => 'Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?',
             'cta_desc'   => 'Kuota terbatas! Daftarkan putra-putri Anda secara online sekarang.',
             'photos'     => [
                 [
@@ -106,18 +107,20 @@ class LandingPageController extends Controller
             'hero_badge' => 'required|string|max:120',
             'tagline'    => 'required|string|max:200',
             'hero_desc'  => 'required|string|max:600',
-            'admisi_url' => 'required|url|max:255',
-            'cta_title'  => 'required|string|max:200',
-            'cta_desc'   => 'required|string|max:400',
+            'admisi_url'    => 'required|url|max:255',
+            'accreditation' => 'required|string|max:20',
+            'cta_title'     => 'required|string|max:200',
+            'cta_desc'      => 'required|string|max:400',
         ]);
 
         $config = self::getConfig();
-        $config['hero_badge'] = $request->hero_badge;
-        $config['tagline']    = $request->tagline;
-        $config['hero_desc']  = $request->hero_desc;
-        $config['admisi_url'] = $request->admisi_url;
-        $config['cta_title']  = $request->cta_title;
-        $config['cta_desc']   = $request->cta_desc;
+        $config['hero_badge']    = $request->hero_badge;
+        $config['tagline']       = $request->tagline;
+        $config['hero_desc']     = $request->hero_desc;
+        $config['admisi_url']    = $request->admisi_url;
+        $config['accreditation'] = $request->accreditation;
+        $config['cta_title']     = $request->cta_title;
+        $config['cta_desc']      = $request->cta_desc;
 
         $this->saveConfig($config);
         ActivityLog::log('Landing Page', 'Update Teks', 'Memperbarui teks utama Landing Page promosi sekolah.');
