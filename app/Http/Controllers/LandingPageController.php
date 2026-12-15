@@ -107,6 +107,12 @@ class LandingPageController extends Controller
 
     private function saveConfig(array $config): void
     {
+        try {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE settings MODIFY value LONGTEXT NULL');
+        } catch (\Throwable $e) {
+            // Ignore if already LONGTEXT or no permission
+        }
+
         Setting::updateOrCreate(
             ['key' => 'landing_page_config'],
             ['value' => json_encode($config, JSON_UNESCAPED_UNICODE)]
