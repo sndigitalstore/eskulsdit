@@ -215,6 +215,8 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/landing-settings/videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyVideo'])->name('landing-settings.videos.destroy');
         Route::post('/landing-settings/testimonials', [\App\Http\Controllers\LandingPageController::class, 'storeTestimonial'])->name('landing-settings.testimonials.store');
         Route::delete('/landing-settings/testimonials/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyTestimonial'])->name('landing-settings.testimonials.destroy');
+        Route::post('/landing-settings/faqs', [\App\Http\Controllers\LandingPageController::class, 'storeFaq'])->name('landing-settings.faqs.store');
+        Route::delete('/landing-settings/faqs/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyFaq'])->name('landing-settings.faqs.destroy');
 
         Route::get('/grades/import', [\App\Http\Controllers\GradeImportController::class, 'index'])->name('grades.import');
         Route::post('/grades/import/template', [\App\Http\Controllers\GradeImportController::class, 'downloadTemplate'])->name('grades.import.template');

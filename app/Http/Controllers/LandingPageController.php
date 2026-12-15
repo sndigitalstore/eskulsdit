@@ -25,8 +25,28 @@ class LandingPageController extends Controller
             'hero_desc'  => "Membentuk generasi Qur'ani yang berakhlak mulia, cerdas, berjiwa pemimpin, dan peduli lingkungan bersama SDIT AN NADZIR.",
             'admisi_url'    => 'https://admisi.annadzir.sch.id',
             'accreditation' => 'A',
+            'hero_image'    => 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80',
+            'wa_number'     => '6281234567890',
+            'maps_url'      => 'https://maps.google.com/?q=SDIT+AN+NADZIR+Cinangka+Serang',
+            'instagram_url' => '',
+            'youtube_url'   => '',
+            'tiktok_url'    => '',
             'cta_title'     => 'Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?',
             'cta_desc'   => 'Kuota terbatas! Daftarkan putra-putri Anda secara online sekarang.',
+            'faqs'       => [
+                [
+                    'q' => 'Berapa usia minimal pendaftaran Kelas 1 SDIT AN NADZIR?',
+                    'a' => 'Usia minimal calon siswa Kelas 1 adalah 6 tahun pada bulan Juli tahun ajaran berjalan.',
+                ],
+                [
+                    'q' => 'Program apa saja yang tersedia (Full Day / Boarding)?',
+                    'a' => 'Tersedia program Reguler / Full Day dan Boarding dengan pembinaan intensif Al-Qur\'an (Tilawati & Tahfidz) serta karakter SMILE.',
+                ],
+                [
+                    'q' => 'Bagaimana cara mendaftar secara online?',
+                    'a' => 'Klik tombol Daftar Sekarang untuk langsung mengisi formulir di portal admisi.annadzir.sch.id atau hubungi Admin PPDB via WhatsApp.',
+                ],
+            ],
             'photos'     => [
                 [
                     'url'     => 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=800&q=80',
@@ -109,16 +129,36 @@ class LandingPageController extends Controller
             'hero_desc'  => 'required|string|max:600',
             'admisi_url'    => 'required|url|max:255',
             'accreditation' => 'required|string|max:20',
+            'wa_number'     => 'nullable|string|max:30',
+            'maps_url'      => 'nullable|url|max:400',
+            'instagram_url' => 'nullable|url|max:300',
+            'youtube_url'   => 'nullable|url|max:300',
+            'tiktok_url'    => 'nullable|url|max:300',
+            'hero_image'    => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'cta_title'     => 'required|string|max:200',
             'cta_desc'      => 'required|string|max:400',
         ]);
 
         $config = self::getConfig();
+        if ($request->hasFile('hero_image')) {
+            if (!empty($config['hero_image_storage'])) {
+                Storage::disk('public')->delete($config['hero_image_storage']);
+            }
+            $heroPath = $request->file('hero_image')->store('landing', 'public');
+            $config['hero_image'] = asset('storage/' . $heroPath);
+            $config['hero_image_storage'] = $heroPath;
+        }
+
         $config['hero_badge']    = $request->hero_badge;
         $config['tagline']       = $request->tagline;
         $config['hero_desc']     = $request->hero_desc;
         $config['admisi_url']    = $request->admisi_url;
         $config['accreditation'] = $request->accreditation;
+        $config['wa_number']     = preg_replace('/[^0-9]/', '', (string) $request->wa_number);
+        $config['maps_url']      = $request->maps_url ?? '';
+        $config['instagram_url'] = $request->instagram_url ?? '';
+        $config['youtube_url']   = $request->youtube_url ?? '';
+        $config['tiktok_url']    = $request->tiktok_url ?? '';
         $config['cta_title']     = $request->cta_title;
         $config['cta_desc']      = $request->cta_desc;
 
@@ -238,5 +278,34 @@ class LandingPageController extends Controller
             $this->saveConfig($config);
         }
         return back()->with('success', 'Testimoni berhasil dihapus.');
+    }
+
+    public function storeFaq(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'q' => 'required|string|max:250',
+            'a' => 'required|string|max:600',
+        ]);
+
+        $config = self::getConfig();
+        $config['faqs'][] = [
+            'q' => $request->q,
+            'a' => $request->a,
+        ];
+
+        $this->saveConfig($config);
+        return back()->with('success', 'FAQ PPDB berhasil ditambahkan!');
+    }
+
+    public function destroyFaq($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['faqs'][$index])) {
+            array_splice($config['faqs'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'FAQ berhasil dihapus.');
     }
 }

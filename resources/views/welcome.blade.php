@@ -580,7 +580,7 @@
 
     {{-- 1. HERO SECTION --}}
     <div id="beranda" class="hero-wrap">
-        <section class="hero">
+        <section class="hero" style="background: linear-gradient(175deg, rgba(15, 45, 29, 0.94) 0%, rgba(21, 66, 43, 0.86) 55%, rgba(15, 45, 29, 0.72) 100%), url('{{ $cfg['hero_image'] ?? 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80' }}') center/cover no-repeat;">
             <div class="hero-badge">
                 <span class="hero-badge-dot"></span> {{ $cfg['hero_badge'] }}
             </div>
@@ -757,19 +757,69 @@
         </div>
     </section>
 
-    {{-- 6. CTA PENDAFTARAN --}}
+    {{-- 6. FAQ SINGKAT PPDB --}}
+    @if(!empty($cfg['faqs']))
+    <section class="sec reveal" style="padding-top: 8px;">
+        <div class="sec-head">
+            <div class="sec-kicker">Informasi Pendaftaran</div>
+            <h2 class="sec-title">Pertanyaan Umum (FAQ)</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            @foreach($cfg['faqs'] as $faq)
+            <details style="background:white; border:1.5px solid #e2e8f0; border-radius:16px; padding:12px 16px;">
+                <summary style="font-weight:800; font-size:0.86rem; color:var(--slate-900); cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+                    <span>{{ $faq['q'] }}</span>
+                    <i class="fas fa-chevron-down" style="font-size:0.74rem; color:var(--emerald-600);"></i>
+                </summary>
+                <p style="margin:8px 0 0; font-size:0.8rem; color:var(--slate-700); line-height:1.5;">{{ $faq['a'] }}</p>
+            </details>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
+    {{-- 7. CTA PENDAFTARAN & KONTAK --}}
     <section class="cta-banner reveal">
         <h3 style="margin:0 0 8px; font-size:1.3rem; font-weight:900;">{{ $cfg['cta_title'] }}</h3>
         <p style="margin:0 0 18px; font-size:0.85rem; opacity:0.9;">{{ $cfg['cta_desc'] }}</p>
-        <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-gold" style="width:100%; max-width:340px;">
-            <i class="fas fa-rocket"></i> Daftar di admisi.annadzir.sch.id
-        </a>
+        <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+            <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-lime" style="width:100%; max-width:340px;">
+                Daftar di admisi.annadzir.sch.id <i class="fas fa-arrow-right"></i>
+            </a>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; max-width:340px;">
+                @if(!empty($cfg['wa_number']))
+                <a href="https://wa.me/{{ $cfg['wa_number'] }}?text={{ urlencode('Assalamualaikum, saya ingin bertanya informasi PPDB SDIT AN NADZIR') }}" target="_blank"
+                   style="flex:1; min-width:140px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 14px; border-radius:999px; background:#22c55e; color:white; font-weight:800; font-size:0.82rem; text-decoration:none;">
+                    <i class="fab fa-whatsapp"></i> Chat PPDB
+                </a>
+                @endif
+                @if(!empty($cfg['maps_url']))
+                <a href="{{ $cfg['maps_url'] }}" target="_blank"
+                   style="flex:1; min-width:140px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 14px; border-radius:999px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); color:white; font-weight:700; font-size:0.82rem; text-decoration:none;">
+                    <i class="fas fa-map-marker-alt"></i> Lokasi Sekolah
+                </a>
+                @endif
+            </div>
+        </div>
     </section>
 
     {{-- Footer --}}
     <footer style="padding: 18px; text-align: center; font-size: 0.76rem; color: var(--slate-500); border-top: 1px solid #f1f5f9;">
+        @if(!empty($cfg['instagram_url']) || !empty($cfg['youtube_url']) || !empty($cfg['tiktok_url']))
+        <div style="display:flex; justify-content:center; gap:12px; margin-bottom:10px;">
+            @if(!empty($cfg['instagram_url']))
+                <a href="{{ $cfg['instagram_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#fdf2f8; color:#db2777; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-instagram"></i></a>
+            @endif
+            @if(!empty($cfg['youtube_url']))
+                <a href="{{ $cfg['youtube_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#fef2f2; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-youtube"></i></a>
+            @endif
+            @if(!empty($cfg['tiktok_url']))
+                <a href="{{ $cfg['tiktok_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#0f172a; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-tiktok"></i></a>
+            @endif
+        </div>
+        @endif
         <strong>SDIT AN NADZIR</strong> &bull; Cinangka, Kab. Serang, Banten<br>
-        &copy; {{ date('Y') }} An Nadzir Islamic School
+        &copy; {{ date('Y') }} ISLAMIC SCHOOL
     </footer>
 
 </div>

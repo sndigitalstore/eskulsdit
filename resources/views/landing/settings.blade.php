@@ -31,7 +31,7 @@
         <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
             <i class="fas fa-edit" style="color:#059669;"></i> Teks Utama &amp; Link Pendaftaran
         </h3>
-        <form action="{{ route('landing-settings.general') }}" method="POST">
+        <form action="{{ route('landing-settings.general') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:14px;">
                 <div>
@@ -54,6 +54,34 @@
             <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Deskripsi Hero</label>
                 <textarea name="hero_desc" rows="2" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">{{ $config['hero_desc'] }}</textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Nomor WhatsApp PPDB (awalan 62)</label>
+                    <input type="text" name="wa_number" value="{{ $config['wa_number'] ?? '' }}" placeholder="6281234567890" style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link Google Maps Sekolah</label>
+                    <input type="url" name="maps_url" value="{{ $config['maps_url'] ?? '' }}" placeholder="https://maps.google.com/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Ganti Foto Latar Hero (Opsional)</label>
+                    <input type="file" name="hero_image" accept="image/*" style="width:100%; font-size:0.82rem;">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link Instagram (Opsional)</label>
+                    <input type="url" name="instagram_url" value="{{ $config['instagram_url'] ?? '' }}" placeholder="https://instagram.com/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link YouTube (Opsional)</label>
+                    <input type="url" name="youtube_url" value="{{ $config['youtube_url'] ?? '' }}" placeholder="https://youtube.com/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link TikTok (Opsional)</label>
+                    <input type="url" name="tiktok_url" value="{{ $config['tiktok_url'] ?? '' }}" placeholder="https://tiktok.com/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px;">
                 <div>
@@ -187,6 +215,45 @@
                     <div style="font-size:0.74rem; color:#64748b;">{{ $t['role'] }}</div>
                 </div>
                 <form action="{{ route('landing-settings.testimonials.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus testimoni ini?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                </form>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- 5. FAQ Singkat PPDB --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-question-circle" style="color:#059669;"></i> FAQ Singkat PPDB ({{ count($config['faqs'] ?? []) }})
+        </h3>
+
+        <form action="{{ route('landing-settings.faqs.store') }}" method="POST" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pertanyaan</label>
+                <input type="text" name="q" placeholder="Contoh: Berapa usia minimal Kelas 1?" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Jawaban</label>
+                <textarea name="a" rows="2" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;"></textarea>
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:9px 18px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah FAQ
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+            @foreach(($config['faqs'] ?? []) as $idx => $faq)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                    <div style="font-weight:800; font-size:0.84rem; color:#0f172a; margin-bottom:4px;">{{ $faq['q'] }}</div>
+                    <div style="font-size:0.8rem; color:#475569;">{{ $faq['a'] }}</div>
+                </div>
+                <form action="{{ route('landing-settings.faqs.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus FAQ ini?')">
                     @csrf @method('DELETE')
                     <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
                         <i class="fas fa-trash"></i> Hapus
