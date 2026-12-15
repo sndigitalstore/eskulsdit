@@ -206,6 +206,16 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/eskul-honorarium/payment/{user}', [\App\Http\Controllers\EskulHonorariumController::class, 'savePayment'])->name('eskul-honorarium.payment');
         Route::get('/eskul-honorarium/print', [\App\Http\Controllers\EskulHonorariumController::class, 'print'])->name('eskul-honorarium.print');
 
+        // Pengaturan Landing Page Promosi (Admin & Kurikulum)
+        Route::get('/landing-settings', [\App\Http\Controllers\LandingPageController::class, 'index'])->name('landing-settings.index');
+        Route::post('/landing-settings/general', [\App\Http\Controllers\LandingPageController::class, 'updateGeneral'])->name('landing-settings.general');
+        Route::post('/landing-settings/photos', [\App\Http\Controllers\LandingPageController::class, 'storePhoto'])->name('landing-settings.photos.store');
+        Route::delete('/landing-settings/photos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyPhoto'])->name('landing-settings.photos.destroy');
+        Route::post('/landing-settings/videos', [\App\Http\Controllers\LandingPageController::class, 'storeVideo'])->name('landing-settings.videos.store');
+        Route::delete('/landing-settings/videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyVideo'])->name('landing-settings.videos.destroy');
+        Route::post('/landing-settings/testimonials', [\App\Http\Controllers\LandingPageController::class, 'storeTestimonial'])->name('landing-settings.testimonials.store');
+        Route::delete('/landing-settings/testimonials/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyTestimonial'])->name('landing-settings.testimonials.destroy');
+
         Route::get('/grades/import', [\App\Http\Controllers\GradeImportController::class, 'index'])->name('grades.import');
         Route::post('/grades/import/template', [\App\Http\Controllers\GradeImportController::class, 'downloadTemplate'])->name('grades.import.template');
         Route::post('/grades/import/process', [\App\Http\Controllers\GradeImportController::class, 'import'])->name('grades.import.process');

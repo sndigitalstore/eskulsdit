@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class LandingPageController extends Controller
+{
+    private function checkAccess(): void
+    {
+        if (!Auth::check() || !in_array(Auth::user()->role, ['admin', 'curriculum'])) {
+            abort(403, 'Akses ditolak. Hanya Admin dan Tim Kurikulum yang dapat mengelola Landing Page.');
+        }
+    }
+
+    public static function defaultConfig(): array
+    {
+        return [
+            'hero_badge' => 'Penerimaan Peserta Didik Baru',
+            'tagline'    => 'Sekolah Bahagia dengan Mimpi Luar Biasa',
+            'hero_desc'  => "Membentuk generasi Qur'ani yang berakhlak mulia, cerdas, berjiwa pemimpin, dan peduli lingkungan bersama SDIT AN NADZIR.",
+            'admisi_url' => 'https://admisi.annadzir.sch.id',
+            'cta_title'  => 'Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?',
+            'cta_desc'   => 'Kuota terbatas! Daftarkan putra-putri Anda secara online sekarang.',
+            'photos'     => [
+                [
+                    'url'     => 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=800&q=80',
+                    'tag'     => 'Akademik',
+                    'caption' => 'Pembelajaran Aktif & Menyenangkan',
+                ],
+                [
+                    'url'     => 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80',
+                    'tag'     => "Qur'an",
+                    'caption' => 'Halaqah Tilawati & Tahfidz',
+                ],
+                [
+                    'url'     => 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80',
+                    'tag'     => 'Eskul',
+                    'caption' => 'Ekstrakurikuler & Karakter Pemimpin',
+                ],
+            ],
+            'videos'     => [
+                [
+                    'title'     => 'Kesan Wali Murid Kelas 1 SDIT AN NADZIR',
+                    'embed_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                    'thumb'     => 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80',
+                ],
+                [
+                    'title'     => 'Perkembangan Hafalan & Karakter Anak',
+                    'embed_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                    'thumb'     => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=700&q=80',
+                ],
+            ],
+            'testimonials' => [
+                [
+                    'name'  => 'Bunda Aisyah',
+                    'role'  => 'Wali Murid Kelas 2',
+                    'quote' => "Alhamdulillah anak saya senang sekali berangkat ke sekolah setiap pagi. Guru-gurunya sabar, hafalan Qur'annya berkembang pesat, dan adabnya di rumah jauh lebih baik.",
+                ],
+                [
+                    'name'  => 'Ayah Muhammad',
+                    'role'  => 'Wali Murid Kelas 4',
+                    'quote' => 'Program SMILE benar-benar terasa. Anak jadi lebih mandiri, berani tampil, dan laporan perkembangan Tilawati & Tahfidz-nya sangat jelas.',
+                ],
+            ],
+        ];
+    }
+
+    public static function getConfig(): array
+    {
+        $defaults = self::defaultConfig();
+        $raw = Setting::where('key', 'landing_page_config')->value('value');
+        if (!$raw) {
+            return $defaults;
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return $defaults;
+        }
+        return array_merge($defaults, $decoded);
+    }
+
+    private function saveConfig(array $config): void
+    {
+        Setting::updateOrCreate(
+            ['key' => 'landing_page_config'],
+            ['value' => json_encode($config, JSON_UNESCAPED_UNICODE)]
+        );
+    }
+
+    public function index()
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        return view('landing.settings', compact('config'));
+    }
+
+    public function updateGeneral(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'hero_badge' => 'required|string|max:120',
+            'tagline'    => 'required|string|max:200',
+            'hero_desc'  => 'required|string|max:600',
+            'admisi_url' => 'required|url|max:255',
+            'cta_title'  => 'required|string|max:200',
+            'cta_desc'   => 'required|string|max:400',
+        ]);
+
+        $config = self::getConfig();
+        $config['hero_badge'] = $request->hero_badge;
+        $config['tagline']    = $request->tagline;
+        $config['hero_desc']  = $request->hero_desc;
+        $config['admisi_url'] = $request->admisi_url;
+        $config['cta_title']  = $request->cta_title;
+        $config['cta_desc']   = $request->cta_desc;
+
+        $this->saveConfig($config);
+        ActivityLog::log('Landing Page', 'Update Teks', 'Memperbarui teks utama Landing Page promosi sekolah.');
+
+        return back()->with('success', 'Teks & link pendaftaran Landing Page berhasil diperbarui!');
+    }
+
+    public function storePhoto(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'photo'   => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'tag'     => 'required|string|max:40',
+            'caption' => 'required|string|max:140',
+        ]);
+
+        $path = $request->file('photo')->store('landing', 'public');
+        $config = self::getConfig();
+        $config['photos'][] = [
+            'url'     => asset('storage/' . $path),
+            'storage' => $path,
+            'tag'     => $request->tag,
+            'caption' => $request->caption,
+        ];
+
+        $this->saveConfig($config);
+        ActivityLog::log('Landing Page', 'Tambah Foto', "Menambahkan foto kegiatan: {$request->caption}");
+
+        return back()->with('success', 'Foto kegiatan berhasil ditambahkan ke Landing Page!');
+    }
+
+    public function destroyPhoto($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['photos'][$index])) {
+            if (!empty($config['photos'][$index]['storage'])) {
+                Storage::disk('public')->delete($config['photos'][$index]['storage']);
+            }
+            array_splice($config['photos'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Foto kegiatan berhasil dihapus.');
+    }
+
+    public function storeVideo(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title'       => 'required|string|max:140',
+            'youtube_url' => 'required|string|max:300',
+        ]);
+
+        // Konversi URL YouTube biasa / shorts / youtu.be ke embed URL
+        $url = trim($request->youtube_url);
+        $videoId = null;
+        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $m)) {
+            $videoId = $m[1];
+        }
+        $embedUrl = $videoId ? "https://www.youtube.com/embed/{$videoId}" : $url;
+        $thumb = $videoId ? "https://img.youtube.com/vi/{$videoId}/hqdefault.jpg" : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80';
+
+        $config = self::getConfig();
+        $config['videos'][] = [
+            'title'     => $request->title,
+            'embed_url' => $embedUrl,
+            'thumb'     => $thumb,
+        ];
+
+        $this->saveConfig($config);
+        ActivityLog::log('Landing Page', 'Tambah Video', "Menambahkan video testimoni: {$request->title}");
+
+        return back()->with('success', 'Video testimoni berhasil ditambahkan!');
+    }
+
+    public function destroyVideo($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['videos'][$index])) {
+            array_splice($config['videos'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Video testimoni berhasil dihapus.');
+    }
+
+    public function storeTestimonial(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'name'  => 'required|string|max:80',
+            'role'  => 'required|string|max:80',
+            'quote' => 'required|string|max:500',
+        ]);
+
+        $config = self::getConfig();
+        $config['testimonials'][] = [
+            'name'  => $request->name,
+            'role'  => $request->role,
+            'quote' => $request->quote,
+        ];
+
+        $this->saveConfig($config);
+        ActivityLog::log('Landing Page', 'Tambah Testimoni', "Menambahkan testimoni tulisan dari {$request->name}");
+
+        return back()->with('success', 'Testimoni tulisan berhasil ditambahkan!');
+    }
+
+    public function destroyTestimonial($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['testimonials'][$index])) {
+            array_splice($config['testimonials'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Testimoni berhasil dihapus.');
+    }
+}

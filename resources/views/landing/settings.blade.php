@@ -1,0 +1,197 @@
+@extends('layouts.app')
+
+@section('title', 'Pengaturan Landing Page Promosi')
+@section('page-title', 'Pengaturan Landing Page')
+
+@section('content')
+<div style="max-width: 1120px; margin: 0 auto; padding-bottom: 40px;">
+
+    {{-- Header --}}
+    <div style="background: linear-gradient(135deg, #065f46 0%, #059669 60%, #0d9488 100%); border-radius: 20px; padding: 22px 26px; color: white; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 10px 25px rgba(5, 150, 105, 0.22);">
+        <div>
+            <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px; font-size:0.74rem; font-weight:800; text-transform:uppercase; margin-bottom:6px;">
+                <i class="fas fa-bullhorn"></i> Admin &amp; Tim Kurikulum
+            </div>
+            <h2 style="margin:0; font-size:1.5rem; font-weight:900;">Pengaturan Landing Page Promosi Sekolah</h2>
+            <p style="margin:4px 0 0; font-size:0.86rem; opacity:0.92;">Kelola teks promosi, foto kegiatan, video testimoni, dan ulasan wali murid.</p>
+        </div>
+        <a href="{{ url('/') }}" target="_blank" style="background:white; color:#065f46; padding:10px 18px; border-radius:12px; font-weight:800; font-size:0.85rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+            <i class="fas fa-external-link-alt"></i> Lihat Landing Page
+        </a>
+    </div>
+
+    @if(session('success'))
+        <div style="background:#ecfdf5; border:1.5px solid #86efac; color:#166534; padding:12px 16px; border-radius:12px; margin-bottom:18px; font-weight:600;">
+            <i class="fas fa-check-circle"></i> {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- 1. Teks Utama & Link Pendaftaran --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-bottom:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-edit" style="color:#059669;"></i> Teks Utama &amp; Link Pendaftaran
+        </h3>
+        <form action="{{ route('landing-settings.general') }}" method="POST">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Badge Atas Hero</label>
+                    <input type="text" name="hero_badge" value="{{ $config['hero_badge'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link Pendaftaran (Admisi)</label>
+                    <input type="url" name="admisi_url" value="{{ $config['admisi_url'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; box-sizing:border-box;">
+                </div>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Tagline Utama</label>
+                <input type="text" name="tagline" value="{{ $config['tagline'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Deskripsi Hero</label>
+                <textarea name="hero_desc" rows="2" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">{{ $config['hero_desc'] }}</textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Banner Ajakan (Bawah)</label>
+                    <input type="text" name="cta_title" value="{{ $config['cta_title'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Subjudul Banner Ajakan</label>
+                    <input type="text" name="cta_desc" value="{{ $config['cta_desc'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Teks Utama
+            </button>
+        </form>
+    </div>
+
+    {{-- 2. Foto Kegiatan Sekolah --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-bottom:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-images" style="color:#d97706;"></i> Foto Kegiatan Sekolah ({{ count($config['photos']) }})
+        </h3>
+
+        <form action="{{ route('landing-settings.photos.store') }}" method="POST" enctype="multipart/form-data" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pilih Foto (JPG/PNG/WEBP)</label>
+                <input type="file" name="photo" accept="image/*" required style="width:100%; font-size:0.82rem;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Kategori / Tag</label>
+                <input type="text" name="tag" placeholder="Misal: Qur'an / Eskul" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Judul / Keterangan</label>
+                <input type="text" name="caption" placeholder="Kegiatan siswa..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <button type="submit" style="background:#d97706; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Foto
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px;">
+            @foreach($config['photos'] as $idx => $p)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff;">
+                <img src="{{ $p['url'] }}" style="width:100%; height:130px; object-fit:cover; display:block;">
+                <div style="padding:10px;">
+                    <span style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:10px;">{{ $p['tag'] }}</span>
+                    <div style="font-weight:700; font-size:0.82rem; margin:6px 0 8px; color:#0f172a;">{{ $p['caption'] }}</div>
+                    <form action="{{ route('landing-settings.photos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus foto ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="width:100%; padding:6px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- 3. Video Testimoni --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-bottom:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-video" style="color:#2563eb;"></i> Video Testimoni YouTube ({{ count($config['videos']) }})
+        </h3>
+
+        <form action="{{ route('landing-settings.videos.store') }}" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Judul Video</label>
+                <input type="text" name="title" placeholder="Kesan Wali Murid..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Link YouTube (Biasa / Shorts / Share)</label>
+                <input type="text" name="youtube_url" placeholder="https://youtu.be/..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <button type="submit" style="background:#2563eb; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Video
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;">
+            @foreach($config['videos'] as $idx => $v)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div style="font-weight:700; font-size:0.84rem; color:#0f172a;">{{ $v['title'] }}</div>
+                <form action="{{ route('landing-settings.videos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus video ini?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- 4. Testimoni Tulisan --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-quote-right" style="color:#7c3aed;"></i> Testimoni Tulisan ({{ count($config['testimonials']) }})
+        </h3>
+
+        <form action="{{ route('landing-settings.testimonials.store') }}" method="POST" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px;">
+                <div>
+                    <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Nama Pemberi Testimoni</label>
+                    <input type="text" name="name" placeholder="Bunda / Ayah..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Keterangan / Wali Murid</label>
+                    <input type="text" name="role" placeholder="Wali Murid Kelas 1" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Isi Testimoni</label>
+                <textarea name="quote" rows="2" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;"></textarea>
+            </div>
+            <button type="submit" style="background:#7c3aed; color:white; border:none; padding:9px 18px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Testimoni
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
+            @foreach($config['testimonials'] as $idx => $t)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                    <div style="font-size:0.82rem; color:#334155; font-style:italic; margin-bottom:8px;">"{{ $t['quote'] }}"</div>
+                    <div style="font-weight:800; font-size:0.82rem; color:#0f172a;">{{ $t['name'] }}</div>
+                    <div style="font-size:0.74rem; color:#64748b;">{{ $t['role'] }}</div>
+                </div>
+                <form action="{{ route('landing-settings.testimonials.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus testimoni ini?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                </form>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+</div>
+@endsection

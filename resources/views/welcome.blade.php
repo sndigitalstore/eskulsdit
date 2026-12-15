@@ -503,6 +503,9 @@
 </head>
 <body>
 
+@php
+    $cfg = \App\Http\Controllers\LandingPageController::getConfig();
+@endphp
 <div class="app-shell">
 
     {{-- Top Navbar --}}
@@ -511,7 +514,7 @@
             <img src="{{ asset('logo.png') }}" alt="Logo SDIT AN NADZIR" class="brand-logo" onerror="this.style.display='none'">
             <div>
                 <div class="brand-title">SDIT AN NADZIR</div>
-                <div class="brand-sub">An Nadzir Islamic School</div>
+                <div class="brand-sub">ISLAMIC SCHOOL</div>
             </div>
         </a>
         @auth
@@ -528,14 +531,12 @@
     {{-- 1. HERO SECTION --}}
     <section class="hero">
         <div class="hero-badge">
-            <i class="fas fa-sparkles"></i> Penerimaan Peserta Didik Baru
+            <i class="fas fa-sparkles"></i> {{ $cfg['hero_badge'] }}
         </div>
-        <h1>Sekolah Bahagia dengan <span>Mimpi Luar Biasa</span></h1>
-        <p>
-            Membentuk generasi Qur'ani yang berakhlak mulia, cerdas, berjiwa pemimpin, dan peduli lingkungan bersama <strong>SDIT AN NADZIR</strong>.
-        </p>
+        <h1>{{ $cfg['tagline'] }}</h1>
+        <p>{{ $cfg['hero_desc'] }}</p>
         <div class="hero-cta-group">
-            <a href="https://admisi.annadzir.sch.id" target="_blank" class="btn-cta-gold">
+            <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-gold">
                 <i class="fas fa-user-plus"></i> Daftar Sekarang (PPDB Online)
             </a>
             <a href="#program" class="btn-cta-glass">
@@ -544,11 +545,11 @@
         </div>
     </section>
 
-    {{-- 2. JARGON SMILE --}}
+    {{-- 2. S.M.I.L.E --}}
     <section class="sec reveal">
         <div class="sec-head">
             <div class="sec-kicker">Karakter Utama Siswa</div>
-            <h2 class="sec-title">Jargon Kami: <span style="color: var(--emerald-600);">S.M.I.L.E</span></h2>
+            <h2 class="sec-title"><span style="color: var(--emerald-600);">S.M.I.L.E</span></h2>
         </div>
 
         <div class="smile-grid">
@@ -631,34 +632,15 @@
         </div>
 
         <div class="h-scroll">
-            <div class="photo-card" onclick="openLightbox('https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80', 'Pembelajaran Aktif & Menyenangkan di Kelas')">
-                <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=700&q=80" alt="Kegiatan Belajar" loading="lazy">
+            @foreach($cfg['photos'] as $p)
+            <div class="photo-card" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+                <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
                 <div class="photo-overlay">
-                    <span class="photo-tag">Akademik</span>
-                    <div class="photo-caption">Pembelajaran Aktif &amp; Menyenangkan</div>
+                    <span class="photo-tag">{{ $p['tag'] }}</span>
+                    <div class="photo-caption">{{ $p['caption'] }}</div>
                 </div>
             </div>
-            <div class="photo-card" onclick="openLightbox('https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=80', 'Halaqah Tilawati & Tahfidz Al-Qur\'an')">
-                <img src="https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=700&q=80" alt="Halaqah Quran" loading="lazy">
-                <div class="photo-overlay">
-                    <span class="photo-tag">Qur'an</span>
-                    <div class="photo-caption">Halaqah Tilawati &amp; Tahfidz</div>
-                </div>
-            </div>
-            <div class="photo-card" onclick="openLightbox('https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=900&q=80', 'Ekstrakurikuler & Pengembangan Bakat')">
-                <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=700&q=80" alt="Ekstrakurikuler" loading="lazy">
-                <div class="photo-overlay">
-                    <span class="photo-tag">Eskul</span>
-                    <div class="photo-caption">Ekstrakurikuler &amp; Karakter Pemimpin</div>
-                </div>
-            </div>
-            <div class="photo-card" onclick="openLightbox('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80', 'Kegiatan Peduli Lingkungan & Outdoor')">
-                <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80" alt="Outdoor" loading="lazy">
-                <div class="photo-overlay">
-                    <span class="photo-tag">SMILE</span>
-                    <div class="photo-caption">Eksplorasi &amp; Peduli Lingkungan</div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </section>
 
@@ -671,54 +653,40 @@
 
         {{-- Video Testimoni --}}
         <div class="h-scroll" style="margin-bottom: 18px;">
-            <div class="video-card" onclick="openVideoModal('https://www.youtube.com/embed/dQw4w9WgXcQ')">
-                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt="Video Testimoni 1" loading="lazy">
+            @foreach($cfg['videos'] as $v)
+            <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
+                <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
                 <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
-                <div class="video-label"><i class="fas fa-video" style="color:#fcd34d;"></i> Kesan Wali Murid Kelas 1 SDIT AN NADZIR</div>
+                <div class="video-label"><i class="fas fa-video" style="color:#fcd34d;"></i> {{ $v['title'] }}</div>
             </div>
-            <div class="video-card" onclick="openVideoModal('https://www.youtube.com/embed/dQw4w9WgXcQ')">
-                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=700&q=80" alt="Video Testimoni 2" loading="lazy">
-                <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
-                <div class="video-label"><i class="fas fa-video" style="color:#fcd34d;"></i> Perkembangan Hafalan &amp; Karakter Anak</div>
-            </div>
+            @endforeach
         </div>
 
         {{-- Testimoni Tulisan --}}
         <div class="h-scroll">
+            @foreach($cfg['testimonials'] as $t)
             <div class="testi-card">
                 <div>
                     <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                    <p class="testi-quote">"Alhamdulillah anak saya senang sekali berangkat ke sekolah setiap pagi. Guru-gurunya sabar, hafalan Qur'annya berkembang pesat, dan adabnya di rumah jauh lebih baik."</p>
+                    <p class="testi-quote">"{{ $t['quote'] }}"</p>
                 </div>
                 <div class="testi-author">
-                    <div class="testi-avatar">B</div>
+                    <div class="testi-avatar">{{ strtoupper(substr($t['name'], 0, 1)) }}</div>
                     <div>
-                        <div style="font-weight:800; font-size:0.84rem;">Bunda Aisyah</div>
-                        <div style="font-size:0.72rem; color:var(--slate-500);">Wali Murid Kelas 2</div>
+                        <div style="font-weight:800; font-size:0.84rem;">{{ $t['name'] }}</div>
+                        <div style="font-size:0.72rem; color:var(--slate-500);">{{ $t['role'] }}</div>
                     </div>
                 </div>
             </div>
-            <div class="testi-card">
-                <div>
-                    <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                    <p class="testi-quote">"Program SMILE benar-benar terasa. Anak jadi lebih mandiri, berani tampil, dan laporan perkembangan Tilawati &amp; Tahfidz-nya sangat jelas."</p>
-                </div>
-                <div class="testi-author">
-                    <div class="testi-avatar">A</div>
-                    <div>
-                        <div style="font-weight:800; font-size:0.84rem;">Ayah Muhammad</div>
-                        <div style="font-size:0.72rem; color:var(--slate-500);">Wali Murid Kelas 4</div>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </section>
 
     {{-- 6. CTA PENDAFTARAN --}}
     <section class="cta-banner reveal">
-        <h3 style="margin:0 0 8px; font-size:1.3rem; font-weight:900;">Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?</h3>
-        <p style="margin:0 0 18px; font-size:0.85rem; opacity:0.9;">Kuota terbatas! Daftarkan putra-putri Anda secara online sekarang.</p>
-        <a href="https://admisi.annadzir.sch.id" target="_blank" class="btn-cta-gold" style="width:100%; max-width:340px;">
+        <h3 style="margin:0 0 8px; font-size:1.3rem; font-weight:900;">{{ $cfg['cta_title'] }}</h3>
+        <p style="margin:0 0 18px; font-size:0.85rem; opacity:0.9;">{{ $cfg['cta_desc'] }}</p>
+        <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="btn-cta-gold" style="width:100%; max-width:340px;">
             <i class="fas fa-rocket"></i> Daftar di admisi.annadzir.sch.id
         </a>
     </section>
@@ -733,7 +701,7 @@
 
 {{-- Sticky Bottom Bar Khusus HP (Ramah Jempol) --}}
 <div class="mobile-sticky-bar">
-    <a href="https://admisi.annadzir.sch.id" target="_blank" class="sticky-btn-register">
+    <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="sticky-btn-register">
         <i class="fas fa-user-plus"></i> Daftar Sekarang
     </a>
     @auth

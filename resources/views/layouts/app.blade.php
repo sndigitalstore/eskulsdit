@@ -866,6 +866,13 @@
                     <i class="fas fa-th-large"></i> <span>Dashboard</span>
                 </a>
             </li>
+            @if(in_array(Auth::user()->role, ['admin', 'curriculum']))
+            <li class="nav-item">
+                <a href="{{ route('landing-settings.index') }}" class="nav-link {{ request()->is('landing-settings*') ? 'active' : '' }}">
+                    <i class="fas fa-bullhorn" style="color: #f59e0b;"></i> <span>Landing Page Iklan</span>
+                </a>
+            </li>
+            @endif
 
             {{-- 2. Pembinaan Qur'an (Dropdown) --}}
             @php
