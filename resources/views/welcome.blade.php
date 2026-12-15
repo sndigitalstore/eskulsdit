@@ -453,40 +453,68 @@
         }
 
         .video-card {
-            flex: 0 0 78%;
+            flex: 0 0 80%;
             scroll-snap-align: start;
-            border-radius: 20px;
+            border-radius: 22px;
             overflow: hidden;
-            background: #0f172a;
+            background: var(--forest-950);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
             position: relative;
             aspect-ratio: 16 / 10;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 12px 26px rgba(15, 45, 29, 0.16);
         }
         @media (min-width: 768px) {
             .video-card { flex: 0 0 46%; }
         }
-        .video-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+        .video-card img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.82;
+            transition: transform 0.45s ease, opacity 0.3s ease;
+        }
+        .video-card:hover img { transform: scale(1.05); opacity: 0.9; }
+        .video-badge-top {
+            position: absolute;
+            top: 12px; left: 12px;
+            background: rgba(15, 45, 29, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--lime-300);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
         .video-play-btn {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            width: 56px; height: 56px;
+            width: 58px; height: 58px;
             border-radius: 50%;
-            background: rgba(245, 158, 11, 0.95);
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
             color: white;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.3rem;
-            box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25);
+            font-size: 1.25rem;
+            animation: pulseGlow 2.4s infinite;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .video-card:hover .video-play-btn {
+            transform: translate(-50%, -50%) scale(1.08);
+            background: rgba(217, 249, 157, 0.92);
+            color: var(--forest-950);
         }
         .video-label {
             position: absolute;
             bottom: 0; left: 0; right: 0;
-            padding: 12px 14px;
-            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+            padding: 18px 14px 12px;
+            background: linear-gradient(to top, rgba(15, 45, 29, 0.92) 0%, transparent 100%);
             color: white;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 800;
+            line-height: 1.3;
         }
 
         /* CTA Banner */
@@ -808,8 +836,9 @@
             @foreach($cfg['videos'] as $v)
             <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
                 <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
+                <span class="video-badge-top"><i class="fas fa-play-circle"></i> Video Testimoni</span>
                 <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
-                <div class="video-label"><i class="fas fa-video" style="color:#fcd34d;"></i> {{ $v['title'] }}</div>
+                <div class="video-label">{{ $v['title'] }}</div>
             </div>
             @endforeach
         </div>
