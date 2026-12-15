@@ -512,7 +512,8 @@
             pointer-events: none;
         }
         @media (min-width: 768px) {
-            .cta-banner { margin: 10px 40px 36px; padding: 34px; }
+            .cta-banner { margin: 10px 40px 24px; padding: 34px; }
+            .site-footer { margin: 0 40px 32px !important; padding: 28px 34px !important; }
         }
 
         /* Sticky Mobile Bottom Nav (4 Tab Ramah Jempol) */
@@ -880,7 +881,7 @@
     </section>
 
     {{-- Footer Mewah --}}
-    <footer style="background: linear-gradient(160deg, var(--forest-950) 0%, var(--forest-900) 100%); color: rgba(255,255,255,0.88); padding: 28px 20px 24px; border-top-left-radius: 28px; border-top-right-radius: 28px; margin-top: 8px;">
+    <footer class="site-footer" style="background: linear-gradient(160deg, var(--forest-950) 0%, var(--forest-900) 100%); color: rgba(255,255,255,0.88); padding: 24px 20px 20px; border-radius: 26px; margin: 0 16px 18px; box-shadow: 0 10px 26px rgba(15, 45, 29, 0.2);">
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
             <img src="{{ asset('logo.png') }}" alt="Logo" style="width:42px; height:42px; border-radius:12px; background:white; padding:3px; object-fit:contain;" onerror="this.style.display='none'">
             <div>
