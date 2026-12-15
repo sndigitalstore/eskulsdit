@@ -170,7 +170,10 @@ class LandingPageController extends Controller
         ]);
 
         $config = self::getConfig();
-        if ($request->hasFile('hero_image')) {
+        if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+            $config['hero_image'] = $request->compressed_image;
+            $config['hero_image_storage'] = null;
+        } elseif ($request->hasFile('hero_image')) {
             if (!empty($config['hero_image_storage']) && file_exists(public_path($config['hero_image_storage']))) {
                 @unlink(public_path($config['hero_image_storage']));
             }
@@ -202,12 +205,19 @@ class LandingPageController extends Controller
     {
         $this->checkAccess();
         $request->validate([
-            'photo'   => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'tag'     => 'required|string|max:40',
-            'caption' => 'required|string|max:140',
+            'photo'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'compressed_image' => 'nullable|string',
+            'tag'              => 'required|string|max:40',
+            'caption'          => 'required|string|max:140',
         ]);
 
-        $saved = $this->saveUploadedImage($request->file('photo'), 'photo');
+        if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+            $saved = ['url' => $request->compressed_image, 'storage' => null];
+        } elseif ($request->hasFile('photo')) {
+            $saved = $this->saveUploadedImage($request->file('photo'), 'photo');
+        } else {
+            return back()->withErrors(['photo' => 'Silakan pilih foto terlebih dahulu.']);
+        }
 
         $config = self::getConfig();
         $config['photos'][] = [

@@ -25,6 +25,11 @@
             <i class="fas fa-check-circle"></i> {{ session('success') }}
         </div>
     @endif
+    @if($errors->any())
+        <div style="background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; padding:12px 16px; border-radius:12px; margin-bottom:18px; font-weight:600;">
+            <i class="fas fa-exclamation-triangle"></i> {{ $errors->first() }}
+        </div>
+    @endif
 
     {{-- 1. Teks Utama & Link Pendaftaran --}}
     <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-bottom:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
@@ -302,16 +307,17 @@ function compressAndSubmit(form, event) {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
 
-            canvas.toBlob(function(blob) {
-                const compressedFile = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
-                    type: 'image/jpeg',
-                    lastModified: Date.now()
-                });
-                const dt = new DataTransfer();
-                dt.items.add(compressedFile);
-                fileInput.files = dt.files;
-                form.submit();
-            }, 'image/jpeg', 0.82);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+            let hidden = form.querySelector('input[name="compressed_image"]');
+            if (!hidden) {
+                hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'compressed_image';
+                form.appendChild(hidden);
+            }
+            hidden.value = dataUrl;
+            fileInput.value = '';
+            form.submit();
         };
         img.src = e.target.result;
     };
