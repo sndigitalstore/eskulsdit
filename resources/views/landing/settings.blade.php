@@ -31,7 +31,7 @@
         <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
             <i class="fas fa-edit" style="color:#059669;"></i> Teks Utama &amp; Link Pendaftaran
         </h3>
-        <form action="{{ route('landing-settings.general') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('landing-settings.general') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)">
             @csrf
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:14px;">
                 <div>
@@ -105,7 +105,7 @@
             <i class="fas fa-images" style="color:#d97706;"></i> Foto Kegiatan Sekolah ({{ count($config['photos']) }})
         </h3>
 
-        <form action="{{ route('landing-settings.photos.store') }}" method="POST" enctype="multipart/form-data" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+        <form action="{{ route('landing-settings.photos.store') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
             @csrf
             <div>
                 <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pilih Foto (JPG/PNG/WEBP)</label>
@@ -265,4 +265,58 @@
     </div>
 
 </div>
+
+<script>
+// Kompresi gambar otomatis di browser sebelum upload (5MB -> ~120KB) agar upload super cepat di HP & Laptop
+function compressAndSubmit(form, event) {
+    const fileInput = form.querySelector('input[type="file"]');
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        return true;
+    }
+    const file = fileInput.files[0];
+    if (!file.type.startsWith('image/') || file.size <= 300 * 1024) {
+        return true;
+    }
+
+    event.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengompres & Mengunggah...';
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const maxW = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            canvas.toBlob(function(blob) {
+                const compressedFile = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
+                    type: 'image/jpeg',
+                    lastModified: Date.now()
+                });
+                const dt = new DataTransfer();
+                dt.items.add(compressedFile);
+                fileInput.files = dt.files;
+                form.submit();
+            }, 'image/jpeg', 0.82);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    return false;
+}
+</script>
 @endsection
