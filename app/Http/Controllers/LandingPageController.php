@@ -120,6 +120,30 @@ class LandingPageController extends Controller
         return view('landing.settings', compact('config'));
     }
 
+    private function saveUploadedImage($file, string $prefix): array
+    {
+        $dir = public_path('uploads/landing');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        if (is_dir($dir) && is_writable($dir)) {
+            $filename = $prefix . '_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+            $file->move($dir, $filename);
+            return [
+                'url'     => '/uploads/landing/' . $filename,
+                'storage' => 'uploads/landing/' . $filename,
+            ];
+        }
+
+        // Fallback aman jika folder public/ tidak memiliki izin tulis (aaPanel/shared hosting)
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+        return [
+            'url'     => "data:{$mime};base64,{$base64}",
+            'storage' => null,
+        ];
+    }
+
     public function updateGeneral(Request $request)
     {
         $this->checkAccess();
@@ -144,15 +168,9 @@ class LandingPageController extends Controller
             if (!empty($config['hero_image_storage']) && file_exists(public_path($config['hero_image_storage']))) {
                 @unlink(public_path($config['hero_image_storage']));
             }
-            $dir = public_path('uploads/landing');
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            $file = $request->file('hero_image');
-            $filename = 'hero_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
-            $file->move($dir, $filename);
-            $config['hero_image'] = '/uploads/landing/' . $filename;
-            $config['hero_image_storage'] = 'uploads/landing/' . $filename;
+            $saved = $this->saveUploadedImage($request->file('hero_image'), 'hero');
+            $config['hero_image'] = $saved['url'];
+            $config['hero_image_storage'] = $saved['storage'];
         }
 
         $config['hero_badge']    = $request->hero_badge;
@@ -183,18 +201,12 @@ class LandingPageController extends Controller
             'caption' => 'required|string|max:140',
         ]);
 
-        $dir = public_path('uploads/landing');
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
-        }
-        $file = $request->file('photo');
-        $filename = 'photo_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
-        $file->move($dir, $filename);
+        $saved = $this->saveUploadedImage($request->file('photo'), 'photo');
 
         $config = self::getConfig();
         $config['photos'][] = [
-            'url'     => '/uploads/landing/' . $filename,
-            'storage' => 'uploads/landing/' . $filename,
+            'url'     => $saved['url'],
+            'storage' => $saved['storage'],
             'tag'     => $request->tag,
             'caption' => $request->caption,
         ];
