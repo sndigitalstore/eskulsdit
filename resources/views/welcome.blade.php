@@ -858,23 +858,59 @@
         </div>
     </section>
 
-    {{-- Footer --}}
-    <footer style="padding: 18px; text-align: center; font-size: 0.76rem; color: var(--slate-500); border-top: 1px solid #f1f5f9;">
+    {{-- Footer Mewah --}}
+    <footer style="background: linear-gradient(160deg, var(--forest-950) 0%, var(--forest-900) 100%); color: rgba(255,255,255,0.88); padding: 28px 20px 24px; border-top-left-radius: 28px; border-top-right-radius: 28px; margin-top: 8px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <img src="{{ asset('logo.png') }}" alt="Logo" style="width:42px; height:42px; border-radius:12px; background:white; padding:3px; object-fit:contain;" onerror="this.style.display='none'">
+            <div>
+                <div style="font-weight:900; font-size:1rem; color:white;">SDIT AN NADZIR</div>
+                <div style="font-size:0.7rem; font-weight:700; color:var(--lime-300); letter-spacing:0.6px;">ISLAMIC SCHOOL</div>
+            </div>
+        </div>
+
+        <p style="margin:0 0 14px; font-size:0.8rem; line-height:1.55; color:rgba(255,255,255,0.8);">
+            <i class="fas fa-map-marker-alt" style="color:var(--lime-300); margin-right:6px;"></i>
+            Bendungan Karet Cisirih, Kp. Cukang RT.09/RW.02, Desa Kamasan, Kec. Cinangka, Kab. Serang, Banten 42167<br>
+            <i class="fas fa-clock" style="color:var(--lime-300); margin-right:6px; margin-top:6px;"></i>
+            Layanan Sekolah: Senin – Jumat, 07.00 – 15.00 WIB
+        </p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <a href="{{ $cfg['admisi_url'] }}" target="_blank" style="padding:7px 12px; border-radius:999px; background:var(--lime-300); color:var(--forest-950); font-weight:800; font-size:0.75rem; text-decoration:none;">
+                Daftar PPDB
+            </a>
+            @if(!empty($cfg['wa_number']))
+            <a href="https://wa.me/{{ $cfg['wa_number'] }}" target="_blank" style="padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.12); color:white; font-weight:700; font-size:0.75rem; text-decoration:none;">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            @endif
+            @if(!empty($cfg['maps_url']))
+            <a href="{{ $cfg['maps_url'] }}" target="_blank" style="padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.12); color:white; font-weight:700; font-size:0.75rem; text-decoration:none;">
+                <i class="fas fa-location-arrow"></i> Maps
+            </a>
+            @endif
+            <a href="{{ route('login') }}" style="padding:7px 12px; border-radius:999px; background:rgba(255,255,255,0.12); color:white; font-weight:700; font-size:0.75rem; text-decoration:none;">
+                Portal Guru
+            </a>
+        </div>
+
         @if(!empty($cfg['instagram_url']) || !empty($cfg['youtube_url']) || !empty($cfg['tiktok_url']))
-        <div style="display:flex; justify-content:center; gap:12px; margin-bottom:10px;">
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
             @if(!empty($cfg['instagram_url']))
-                <a href="{{ $cfg['instagram_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#fdf2f8; color:#db2777; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-instagram"></i></a>
+                <a href="{{ $cfg['instagram_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.14); color:white; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem; text-decoration:none;"><i class="fab fa-instagram"></i></a>
             @endif
             @if(!empty($cfg['youtube_url']))
-                <a href="{{ $cfg['youtube_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#fef2f2; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-youtube"></i></a>
+                <a href="{{ $cfg['youtube_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.14); color:white; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem; text-decoration:none;"><i class="fab fa-youtube"></i></a>
             @endif
             @if(!empty($cfg['tiktok_url']))
-                <a href="{{ $cfg['tiktok_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#0f172a; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; text-decoration:none;"><i class="fab fa-tiktok"></i></a>
+                <a href="{{ $cfg['tiktok_url'] }}" target="_blank" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.14); color:white; display:inline-flex; align-items:center; justify-content:center; font-size:0.95rem; text-decoration:none;"><i class="fab fa-tiktok"></i></a>
             @endif
         </div>
         @endif
-        <strong>SDIT AN NADZIR</strong> &bull; Cinangka, Kab. Serang, Banten<br>
-        &copy; {{ date('Y') }} ISLAMIC SCHOOL
+
+        <div style="border-top:1px solid rgba(255,255,255,0.14); padding-top:12px; text-align:center; font-size:0.72rem; color:rgba(255,255,255,0.65);">
+            &copy; {{ date('Y') }} SDIT AN NADZIR &bull; ISLAMIC SCHOOL
+        </div>
     </footer>
 
 </div>
@@ -893,8 +929,8 @@
         <i class="fas fa-images"></i>
         <span>Kabar</span>
     </a>
-    <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="nav-tab-item" style="color: var(--forest-900); font-weight: 800;">
-        <i class="fas fa-calendar-check" style="color: var(--emerald-600);"></i>
+    <a href="{{ $cfg['admisi_url'] }}" target="_blank" class="nav-tab-item" style="background: var(--lime-300); color: var(--forest-950); font-weight: 800;">
+        <i class="fas fa-calendar-check"></i>
         <span>Daftar</span>
     </a>
 </div>
