@@ -754,6 +754,22 @@
     </div>
     @endif
 
+    {{-- 1C. VIDEO PROFIL SEKOLAH (YOUTUBE AUTO-PLAY STRATEGIS) --}}
+    @if(!empty($cfg['profile_video_url']))
+    <section class="sec reveal" style="padding-top: 10px; padding-bottom: 10px;">
+        <div class="sec-head" style="margin-bottom: 12px;">
+            <div class="sec-kicker">Mengenal Lebih Dekat</div>
+            <h2 class="sec-title">{{ $cfg['profile_video_title'] ?? 'Video Profil SDIT AN NADZIR' }}</h2>
+        </div>
+        <div style="border-radius: 22px; overflow: hidden; background: #0f172a; box-shadow: 0 12px 28px rgba(15, 45, 29, 0.16); border: 1.5px solid #e2e8f0;">
+            <iframe src="{{ $cfg['profile_video_url'] }}?autoplay=1&mute=1&playsinline=1&rel=0"
+                    style="width: 100%; aspect-ratio: 16 / 9; border: none; display: block;"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </section>
+    @endif
+
     {{-- 2. S.M.I.L.E --}}
     <section id="smile" class="sec sec-luxury reveal">
         <div class="sec-head">

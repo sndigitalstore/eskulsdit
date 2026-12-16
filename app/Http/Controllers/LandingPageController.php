@@ -31,9 +31,11 @@ class LandingPageController extends Controller
             'hero_image'    => 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80',
             'wa_number'     => '6281234567890',
             'maps_url'      => 'https://maps.google.com/?q=SDIT+AN+NADZIR+Cinangka+Serang',
-            'instagram_url' => '',
-            'youtube_url'   => '',
-            'tiktok_url'    => '',
+            'instagram_url'     => '',
+            'youtube_url'       => '',
+            'tiktok_url'        => '',
+            'profile_video_url' => '',
+            'profile_video_title' => 'Video Profil SDIT AN NADZIR',
             'cta_title'     => 'Siap Bergabung Bersama Keluarga Besar SDIT AN NADZIR?',
             'cta_desc'   => 'Kuota terbatas! Daftarkan putra-putri Anda secara online sekarang.',
             'faqs'       => [
@@ -197,9 +199,11 @@ class LandingPageController extends Controller
             'accreditation' => 'required|string|max:20',
             'wa_number'     => 'nullable|string|max:30',
             'maps_url'      => 'nullable|url|max:400',
-            'instagram_url' => 'nullable|url|max:300',
-            'youtube_url'   => 'nullable|url|max:300',
-            'tiktok_url'    => 'nullable|url|max:300',
+            'instagram_url'       => 'nullable|url|max:300',
+            'youtube_url'         => 'nullable|url|max:300',
+            'tiktok_url'          => 'nullable|url|max:300',
+            'profile_video_url'   => 'nullable|string|max:300',
+            'profile_video_title' => 'nullable|string|max:140',
             'hero_image'    => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'cta_title'     => 'required|string|max:200',
             'cta_desc'      => 'required|string|max:400',
@@ -228,9 +232,17 @@ class LandingPageController extends Controller
         $config['show_eskuls']        = $request->boolean('show_eskuls');
         $config['wa_number']     = preg_replace('/[^0-9]/', '', (string) $request->wa_number);
         $config['maps_url']      = $request->maps_url ?? '';
-        $config['instagram_url'] = $request->instagram_url ?? '';
-        $config['youtube_url']   = $request->youtube_url ?? '';
-        $config['tiktok_url']    = $request->tiktok_url ?? '';
+        $config['instagram_url']       = $request->instagram_url ?? '';
+        $config['youtube_url']         = $request->youtube_url ?? '';
+        $config['tiktok_url']          = $request->tiktok_url ?? '';
+        $config['profile_video_title'] = $request->profile_video_title ?: 'Video Profil SDIT AN NADZIR';
+
+        $pvUrl = trim((string) $request->profile_video_url);
+        if ($pvUrl !== '' && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $pvUrl, $m)) {
+            $config['profile_video_url'] = "https://www.youtube.com/embed/{$m[1]}";
+        } else {
+            $config['profile_video_url'] = $pvUrl;
+        }
         $config['cta_title']     = $request->cta_title;
         $config['cta_desc']      = $request->cta_desc;
 

@@ -88,6 +88,16 @@
                     <input type="url" name="tiktok_url" value="{{ $config['tiktok_url'] ?? '' }}" placeholder="https://tiktok.com/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
                 </div>
             </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link Video Profil YouTube (Auto-Play)</label>
+                    <input type="text" name="profile_video_url" value="{{ $config['profile_video_url'] ?? '' }}" placeholder="https://youtu.be/..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Video Profil</label>
+                    <input type="text" name="profile_video_title" value="{{ $config['profile_video_title'] ?? 'Video Profil SDIT AN NADZIR' }}" style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px;">
                 <div>
                     <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Banner Ajakan (Bawah)</label>
