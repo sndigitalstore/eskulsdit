@@ -970,7 +970,7 @@
     <section class="sec reveal" style="padding-top: 12px;">
         <div class="sec-head">
             <div class="sec-kicker">Galeri Pilihan</div>
-            <h2 class="sec-title">Kolase Momen Sekolah</h2>
+            <h2 class="sec-title">Galeri Sekolah</h2>
         </div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
             @foreach(array_slice($collageItems, 0, 4) as $cIdx => $col)
