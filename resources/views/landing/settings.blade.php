@@ -359,6 +359,27 @@
         </div>
     </div>
 
+    {{-- 7. Visi & Misi Sekolah --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-bullseye" style="color:#059669;"></i> Visi &amp; Misi Sekolah
+        </h3>
+        <form action="{{ route('landing-settings.vision-mission') }}" method="POST">
+            @csrf
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Visi Sekolah</label>
+                <textarea name="vision" rows="2" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">{{ $config['vision'] ?? '' }}</textarea>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Misi Sekolah (1 poin per baris)</label>
+                <textarea name="missions" rows="4" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">{{ implode("\n", $config['missions'] ?? []) }}</textarea>
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Visi &amp; Misi
+            </button>
+        </form>
+    </div>
+
 </div>
 
 {{-- Modal Edit Foto --}}

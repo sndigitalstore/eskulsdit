@@ -790,6 +790,45 @@
         </div>
     </section>
 
+    {{-- 2B. VISI & MISI SEKOLAH --}}
+    @if(!empty($cfg['vision']) || !empty($cfg['missions']))
+    <section class="sec reveal" style="padding-top: 8px;">
+        <div class="sec-head">
+            <div class="sec-kicker">Arah &amp; Tujuan</div>
+            <h2 class="sec-title">Visi &amp; Misi Sekolah</h2>
+        </div>
+
+        @if(!empty($cfg['vision']))
+        <div style="background: linear-gradient(135deg, var(--forest-950) 0%, var(--forest-800) 100%); color: white; border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; box-shadow: 0 10px 24px rgba(15, 45, 29, 0.16);">
+            <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--lime-300); margin-bottom: 6px;">
+                <i class="fas fa-eye"></i> Visi
+            </div>
+            <div style="font-size: 0.92rem; font-weight: 700; line-height: 1.55;">
+                "{{ $cfg['vision'] }}"
+            </div>
+        </div>
+        @endif
+
+        @if(!empty($cfg['missions']))
+        <div style="background: white; border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 16px 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);">
+            <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--emerald-600); margin-bottom: 10px;">
+                <i class="fas fa-bullseye"></i> Misi
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                @foreach($cfg['missions'] as $mIdx => $mText)
+                <div style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.84rem; color: var(--slate-700); line-height: 1.45;">
+                    <span style="width: 22px; height: 22px; border-radius: 7px; background: var(--emerald-50); color: var(--forest-900); font-weight: 900; font-size: 0.74rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                        {{ $mIdx + 1 }}
+                    </span>
+                    <span>{{ $mText }}</span>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </section>
+    @endif
+
     {{-- 3. PROGRAM UNGGULAN --}}
     <section id="program" class="sec reveal" style="padding-top: 8px;">
         <div class="sec-head">

@@ -103,6 +103,12 @@ class LandingPageController extends Controller
                     'year'  => '2026',
                 ],
             ],
+            'vision' => "Menjadi Sekolah Dasar Islam Terpadu yang unggul dalam membentuk generasi Qur'ani, berakhlak mulia, cerdas, dan berwawasan lingkungan.",
+            'missions' => [
+                "Menanamkan akidah shahihah dan pembiasaan ibadah sejak dini.",
+                "Mengembangkan pembelajaran Al-Qur'an metode Tilawati dan Tahfidz secara terukur.",
+                "Menumbuhkan karakter S.M.I.L.E dalam setiap aktivitas belajar dan ekstrakurikuler.",
+            ],
         ];
     }
 
@@ -511,5 +517,23 @@ class LandingPageController extends Controller
             $this->saveConfig($config);
         }
         return back()->with('success', 'Prestasi berhasil dihapus.');
+    }
+
+    public function updateVisionMission(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'vision'   => 'required|string|max:500',
+            'missions' => 'required|string|max:2000',
+        ]);
+
+        $missionsList = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $request->missions))));
+
+        $config = self::getConfig();
+        $config['vision']   = $request->vision;
+        $config['missions'] = $missionsList;
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Visi & Misi Sekolah berhasil diperbarui!');
     }
 }
