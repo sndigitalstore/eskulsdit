@@ -967,6 +967,29 @@
     </section>
     @endif
 
+    {{-- 4C. VIDEO KEGIATAN SEKOLAH (LINK YOUTUBE / TIKTOK / IG) --}}
+    @if(!empty($cfg['activity_videos']))
+    <section class="sec reveal" style="background: #f8fafc;">
+        <div class="sec-head" style="display:flex; justify-content:space-between; align-items:flex-end;">
+            <div>
+                <div class="sec-kicker">Dokumentasi Video</div>
+                <h2 class="sec-title">Video Kegiatan Sekolah</h2>
+            </div>
+            <span style="font-size:0.74rem; color:var(--slate-500); font-weight:700;"><i class="fas fa-hand-pointer"></i> Geser</span>
+        </div>
+        <div class="h-scroll">
+            @foreach($cfg['activity_videos'] as $av)
+            <a href="{{ $av['video_url'] }}" target="_blank" class="video-card {{ ($av['orientation'] ?? 'portrait') === 'portrait' ? 'portrait' : '' }}" style="text-decoration:none; display:block;">
+                <img src="{{ $av['thumb'] }}" alt="{{ $av['title'] }}" loading="lazy">
+                <span class="video-badge-top"><i class="fas fa-film"></i> {{ $av['platform'] }}</span>
+                <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
+                <div class="video-label">{{ $av['title'] }}</div>
+            </a>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     {{-- 5. TESTIMONI VIDEO & TULISAN --}}
     <section class="sec reveal">
         <div class="sec-head">

@@ -255,6 +255,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/landing-settings/vision-mission', [\App\Http\Controllers\LandingPageController::class, 'updateVisionMission'])->name('landing-settings.vision-mission');
         Route::post('/landing-settings/collage', [\App\Http\Controllers\LandingPageController::class, 'storeCollage'])->name('landing-settings.collage.store');
         Route::delete('/landing-settings/collage/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyCollage'])->name('landing-settings.collage.destroy');
+        Route::post('/landing-settings/activity-videos', [\App\Http\Controllers\LandingPageController::class, 'storeActivityVideo'])->name('landing-settings.activity-videos.store');
+        Route::put('/landing-settings/activity-videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateActivityVideo'])->name('landing-settings.activity-videos.update');
+        Route::delete('/landing-settings/activity-videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyActivityVideo'])->name('landing-settings.activity-videos.destroy');
     });
 
     Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');

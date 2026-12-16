@@ -614,4 +614,86 @@ class LandingPageController extends Controller
         }
         return back()->with('success', 'Foto kolase berhasil dihapus.');
     }
+
+    public function storeActivityVideo(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title'            => 'required|string|max:140',
+            'platform'         => 'required|string|max:30',
+            'video_url'        => 'required|url|max:400',
+            'orientation'      => 'nullable|in:landscape,portrait',
+            'thumbnail'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'compressed_image' => 'nullable|string',
+        ]);
+
+        $thumbUrl = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80';
+        $thumbStorage = null;
+        if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+            $thumbUrl = $request->compressed_image;
+        } elseif ($request->hasFile('thumbnail')) {
+            $saved = $this->saveUploadedMedia($request->file('thumbnail'), 'vthumb');
+            $thumbUrl = $saved['url'];
+            $thumbStorage = $saved['storage'];
+        }
+
+        $config = self::getConfig();
+        $config['activity_videos'][] = [
+            'title'       => $request->title,
+            'platform'    => $request->platform,
+            'video_url'   => trim($request->video_url),
+            'orientation' => $request->input('orientation', 'portrait'),
+            'thumb'       => $thumbUrl,
+            'storage'     => $thumbStorage,
+        ];
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Video kegiatan berhasil ditambahkan!');
+    }
+
+    public function updateActivityVideo(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title'            => 'required|string|max:140',
+            'platform'         => 'required|string|max:30',
+            'video_url'        => 'required|url|max:400',
+            'orientation'      => 'nullable|in:landscape,portrait',
+            'thumbnail'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'compressed_image' => 'nullable|string',
+        ]);
+
+        $config = self::getConfig();
+        if (isset($config['activity_videos'][$index])) {
+            $config['activity_videos'][$index]['title']       = $request->title;
+            $config['activity_videos'][$index]['platform']    = $request->platform;
+            $config['activity_videos'][$index]['video_url']   = trim($request->video_url);
+            $config['activity_videos'][$index]['orientation'] = $request->input('orientation', 'portrait');
+
+            if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+                $config['activity_videos'][$index]['thumb']   = $request->compressed_image;
+                $config['activity_videos'][$index]['storage'] = null;
+            } elseif ($request->hasFile('thumbnail')) {
+                $saved = $this->saveUploadedMedia($request->file('thumbnail'), 'vthumb');
+                $config['activity_videos'][$index]['thumb']   = $saved['url'];
+                $config['activity_videos'][$index]['storage'] = $saved['storage'];
+            }
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Video kegiatan berhasil diperbarui!');
+    }
+
+    public function destroyActivityVideo($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['activity_videos'][$index])) {
+            if (!empty($config['activity_videos'][$index]['storage']) && file_exists(public_path($config['activity_videos'][$index]['storage']))) {
+                @unlink(public_path($config['activity_videos'][$index]['storage']));
+            }
+            array_splice($config['activity_videos'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Video kegiatan berhasil dihapus.');
+    }
 }
