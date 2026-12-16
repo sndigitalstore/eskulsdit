@@ -1,10 +1,24 @@
+@php
+    $cfg = \App\Http\Controllers\LandingPageController::getConfig();
+    $liveStudentCount = \App\Models\Student::activeYear()->active()->count();
+    $liveEskulCount = \App\Models\Eskul::activeYear()->count();
+    $ogImage = (!empty($cfg['hero_image']) && !str_starts_with($cfg['hero_image'], 'data:'))
+        ? url($cfg['hero_image'])
+        : asset('logo.png');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#065f46">
-    <title>SDIT AN NADZIR — Sekolah Bahagia dengan Mimpi Luar Biasa</title>
+    <title>SDIT AN NADZIR — {{ $cfg['tagline'] }}</title>
+    <meta name="description" content="{{ $cfg['hero_desc'] }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:title" content="SDIT AN NADZIR — {{ $cfg['tagline'] }}">
+    <meta property="og:description" content="{{ $cfg['hero_desc'] }}">
+    <meta property="og:image" content="{{ $ogImage }}">
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -652,11 +666,6 @@
 </head>
 <body>
 
-@php
-    $cfg = \App\Http\Controllers\LandingPageController::getConfig();
-    $liveStudentCount = \App\Models\Student::activeYear()->active()->count();
-    $liveEskulCount = \App\Models\Eskul::activeYear()->count();
-@endphp
 <div class="app-shell">
 
     {{-- Top Navbar --}}
@@ -921,6 +930,10 @@
                 </a>
                 @endif
             </div>
+            <a href="https://api.whatsapp.com/send?text={{ urlencode("Yuk kenali SDIT AN NADZIR — {$cfg['tagline']}! Info & pendaftaran PPDB: " . url('/')) }}" target="_blank"
+               style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 16px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px dashed rgba(217,249,157,0.45); color:var(--lime-300); font-weight:700; font-size:0.76rem; text-decoration:none;">
+                <i class="fas fa-share-alt"></i> Bagikan Info PPDB ke WhatsApp
+            </a>
         </div>
     </section>
 
