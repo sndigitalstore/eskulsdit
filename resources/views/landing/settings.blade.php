@@ -404,6 +404,44 @@
         </form>
     </div>
 
+    {{-- 8. Kolase Foto Sekolah (Template Terpisah) --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-th-large" style="color:#059669;"></i> Kolase Foto Sekolah ({{ count($config['collage'] ?? []) }})
+        </h3>
+        <form action="{{ route('landing-settings.collage.store') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pilih Foto Kolase</label>
+                <input type="file" name="photo" accept="image/*" required style="width:100%; font-size:0.82rem;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Keterangan (Opsional)</label>
+                <input type="text" name="caption" placeholder="Momen sekolah..." style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah ke Kolase
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px;">
+            @foreach(($config['collage'] ?? []) as $idx => $col)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff;">
+                <img src="{{ $col['url'] }}" style="width:100%; height:120px; object-fit:cover; display:block;">
+                <div style="padding:10px;">
+                    <div style="font-weight:700; font-size:0.8rem; margin-bottom:8px; color:#0f172a;">{{ $col['caption'] ?? '' }}</div>
+                    <form action="{{ route('landing-settings.collage.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus foto kolase ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="width:100%; padding:6px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
 </div>
 
 {{-- Modal Edit Foto --}}

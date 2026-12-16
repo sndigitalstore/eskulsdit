@@ -569,4 +569,49 @@ class LandingPageController extends Controller
         $this->saveConfig($config);
         return back()->with('success', 'Visi & Misi Sekolah berhasil diperbarui!');
     }
+
+    public function storeCollage(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'photo'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'compressed_image' => 'nullable|string',
+            'caption'          => 'nullable|string|max:140',
+        ]);
+
+        if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+            $saved = ['url' => $request->compressed_image, 'storage' => null];
+        } elseif ($request->hasFile('photo')) {
+            $saved = $this->saveUploadedMedia($request->file('photo'), 'collage');
+        } else {
+            return back()->withErrors(['photo' => 'Silakan pilih foto kolase terlebih dahulu.']);
+        }
+
+        $config = self::getConfig();
+        $config['collage'][] = [
+            'url'     => $saved['url'],
+            'storage' => $saved['storage'],
+            'caption' => $request->caption ?: 'Momen SDIT AN NADZIR',
+        ];
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Foto kolase berhasil ditambahkan!');
+    }
+
+    public function destroyCollage($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['collage'][$index])) {
+            if (!empty($config['collage'][$index]['storage'])) {
+                $rel = $config['collage'][$index]['storage'];
+                if (file_exists(public_path($rel))) {
+                    @unlink(public_path($rel));
+                }
+            }
+            array_splice($config['collage'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Foto kolase berhasil dihapus.');
+    }
 }

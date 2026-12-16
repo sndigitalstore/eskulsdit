@@ -942,32 +942,30 @@
             @endif
             @endforeach
         </div>
-
-        {{-- Kolase Foto Elegan (Bento Grid) --}}
-        @php
-            $collagePhotos = array_values(array_filter($cfg['photos'], fn($item) => ($item['media_type'] ?? 'image') === 'image'));
-        @endphp
-        @if(count($collagePhotos) >= 3)
-        <div style="margin-top: 18px;">
-            <div style="font-size:0.74rem; font-weight:800; color:var(--emerald-600); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">
-                <i class="fas fa-th-large"></i> Kolase Momen Sekolah
-            </div>
-            <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:8px; height:240px;">
-                <div onclick="openLightbox('{{ $collagePhotos[0]['url'] }}', '{{ addslashes($collagePhotos[0]['caption']) }}')" style="border-radius:18px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
-                    <img src="{{ $collagePhotos[0]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
-                </div>
-                <div style="display:grid; grid-template-rows:1fr 1fr; gap:8px;">
-                    <div onclick="openLightbox('{{ $collagePhotos[1]['url'] }}', '{{ addslashes($collagePhotos[1]['caption']) }}')" style="border-radius:16px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
-                        <img src="{{ $collagePhotos[1]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
-                    </div>
-                    <div onclick="openLightbox('{{ $collagePhotos[2]['url'] }}', '{{ addslashes($collagePhotos[2]['caption']) }}')" style="border-radius:16px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
-                        <img src="{{ $collagePhotos[2]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
-                    </div>
-                </div>
-            </div>
-        </div>
-        @endif
     </section>
+
+    {{-- 4B. KOLASE FOTO SEKOLAH (TEMPLATE TERPISAH & RAPI) --}}
+    @php
+        $collageItems = !empty($cfg['collage'])
+            ? $cfg['collage']
+            : array_values(array_filter($cfg['photos'], fn($item) => ($item['media_type'] ?? 'image') === 'image'));
+    @endphp
+    @if(count($collageItems) >= 2)
+    <section class="sec reveal" style="padding-top: 12px;">
+        <div class="sec-head">
+            <div class="sec-kicker">Galeri Pilihan</div>
+            <h2 class="sec-title">Kolase Momen Sekolah</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
+            @foreach(array_slice($collageItems, 0, 4) as $cIdx => $col)
+            <div onclick="openLightbox('{{ $col['url'] }}', '{{ addslashes($col['caption'] ?? 'Momen Sekolah') }}')"
+                 style="border-radius:18px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.08); {{ $cIdx === 0 && count($collageItems) >= 3 ? 'grid-row: span 2; height: 270px;' : 'height: 130px;' }}">
+                <img src="{{ $col['url'] }}" alt="{{ $col['caption'] ?? '' }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+            </div>
+            @endforeach
+        </div>
+    </section>
+    @endif
 
     {{-- 5. TESTIMONI VIDEO & TULISAN --}}
     <section class="sec reveal">
