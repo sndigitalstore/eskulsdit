@@ -130,8 +130,8 @@
         <form action="{{ route('landing-settings.photos.store') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
             @csrf
             <div>
-                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pilih Foto (JPG/PNG/WEBP)</label>
-                <input type="file" name="photo" accept="image/*" required style="width:100%; font-size:0.82rem;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Pilih Media (Foto / Video / PDF / PPT)</label>
+                <input type="file" name="photo" accept="image/*,video/*,.pdf,.ppt,.pptx" required style="width:100%; font-size:0.82rem;">
             </div>
             <div>
                 <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Kategori / Tag</label>
@@ -155,8 +155,18 @@
 
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px;">
             @foreach($config['photos'] as $idx => $p)
+            @php $mType = $p['media_type'] ?? 'image'; @endphp
             <div style="border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff;">
-                <img src="{{ $p['url'] }}" style="width:100%; height:130px; object-fit:cover; display:block;">
+                @if($mType === 'video')
+                    <video src="{{ $p['url'] }}" style="width:100%; height:130px; object-fit:cover; background:#0f172a;" muted></video>
+                @elseif($mType === 'document')
+                    <div style="width:100%; height:130px; background:#f1f5f9; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#dc2626;">
+                        <i class="fas fa-file-alt" style="font-size:2.2rem;"></i>
+                        <span style="font-size:0.72rem; font-weight:800; margin-top:4px; text-transform:uppercase;">{{ $p['ext'] ?? 'DOC' }}</span>
+                    </div>
+                @else
+                    <img src="{{ $p['url'] }}" style="width:100%; height:130px; object-fit:cover; display:block;">
+                @endif
                 <div style="padding:10px;">
                     <span style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:10px;">{{ $p['tag'] }}</span>
                     <div style="font-weight:700; font-size:0.82rem; margin:6px 0 8px; color:#0f172a;">{{ $p['caption'] }}</div>

@@ -147,14 +147,16 @@ class LandingPageController extends Controller
         return view('landing.settings', compact('config'));
     }
 
-    private function saveUploadedImage($file, string $prefix): array
+    private function saveUploadedMedia($file, string $prefix): array
     {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'bin');
+        $filename = $prefix . '_' . time() . '_' . uniqid() . '.' . $ext;
+
         $dir = public_path('uploads/landing');
         if (!is_dir($dir)) {
             @mkdir($dir, 0775, true);
         }
         if (is_dir($dir) && is_writable($dir)) {
-            $filename = $prefix . '_' . time() . '_' . uniqid() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
             $file->move($dir, $filename);
             return [
                 'url'     => '/uploads/landing/' . $filename,
@@ -162,13 +164,26 @@ class LandingPageController extends Controller
             ];
         }
 
-        // Fallback aman jika folder public/ tidak memiliki izin tulis (aaPanel/shared hosting)
-        $mime = $file->getMimeType() ?: 'image/jpeg';
-        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+        // Fallback untuk gambar kecil jika folder public/ tidak writable
+        $mime = $file->getMimeType() ?: 'application/octet-stream';
+        if (str_starts_with($mime, 'image/') && $file->getSize() <= 2 * 1024 * 1024) {
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            return [
+                'url'     => "data:{$mime};base64,{$base64}",
+                'storage' => null,
+            ];
+        }
+
+        $path = $file->storeAs('landing', $filename, 'public');
         return [
-            'url'     => "data:{$mime};base64,{$base64}",
-            'storage' => null,
+            'url'     => '/storage/' . $path,
+            'storage' => $path,
         ];
+    }
+
+    private function saveUploadedImage($file, string $prefix): array
+    {
+        return $this->saveUploadedMedia($file, $prefix);
     }
 
     public function updateGeneral(Request $request)
@@ -229,34 +244,44 @@ class LandingPageController extends Controller
     {
         $this->checkAccess();
         $request->validate([
-            'photo'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'photo'            => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,mp4,webm,mov,pdf,ppt,pptx|max:25600',
             'compressed_image' => 'nullable|string',
             'tag'              => 'required|string|max:40',
             'caption'          => 'required|string|max:140',
             'orientation'      => 'nullable|in:landscape,portrait',
         ]);
 
+        $mediaType = 'image';
         if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
             $saved = ['url' => $request->compressed_image, 'storage' => null];
         } elseif ($request->hasFile('photo')) {
-            $saved = $this->saveUploadedImage($request->file('photo'), 'photo');
+            $file = $request->file('photo');
+            $ext = strtolower($file->getClientOriginalExtension() ?: '');
+            if (in_array($ext, ['mp4', 'webm', 'mov'])) {
+                $mediaType = 'video';
+            } elseif (in_array($ext, ['pdf', 'ppt', 'pptx'])) {
+                $mediaType = 'document';
+            }
+            $saved = $this->saveUploadedMedia($file, 'media');
         } else {
-            return back()->withErrors(['photo' => 'Silakan pilih foto terlebih dahulu.']);
+            return back()->withErrors(['photo' => 'Silakan pilih file media (Foto, Video, PDF, atau PPT) terlebih dahulu.']);
         }
 
         $config = self::getConfig();
         $config['photos'][] = [
             'url'         => $saved['url'],
             'storage'     => $saved['storage'],
+            'media_type'  => $mediaType,
+            'ext'         => $ext ?? 'jpg',
             'tag'         => $request->tag,
             'caption'     => $request->caption,
             'orientation' => $request->input('orientation', 'landscape'),
         ];
 
         $this->saveConfig($config);
-        ActivityLog::log('Landing Page', 'Tambah Foto', "Menambahkan foto kegiatan: {$request->caption}");
+        ActivityLog::log('Landing Page', 'Tambah Media', "Menambahkan media ({$mediaType}): {$request->caption}");
 
-        return back()->with('success', 'Foto kegiatan berhasil ditambahkan ke Landing Page!');
+        return back()->with('success', 'Media berhasil ditambahkan ke Landing Page!');
     }
 
     public function destroyPhoto($index)

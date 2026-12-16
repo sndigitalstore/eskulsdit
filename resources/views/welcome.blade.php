@@ -907,24 +907,66 @@
 
         <div class="h-scroll" id="galleryTrack" style="scroll-snap-type: none;">
             @foreach($cfg['photos'] as $p)
-            <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
-                <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
-                <div class="photo-overlay">
-                    <span class="photo-tag">{{ $p['tag'] }}</span>
-                    <div class="photo-caption">{{ $p['caption'] }}</div>
+            @php $mType = $p['media_type'] ?? 'image'; @endphp
+            @if($mType === 'video')
+                <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" style="background:#0f172a;">
+                    <video src="{{ $p['url'] }}" controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
                 </div>
-            </div>
+            @elseif($mType === 'document')
+                <a href="{{ $p['url'] }}" target="_blank" class="photo-card" style="background:linear-gradient(145deg, var(--forest-950), var(--forest-800)); text-decoration:none; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; text-align:center; color:white;">
+                    <i class="fas fa-file-pdf" style="font-size:2.4rem; color:var(--lime-300); margin-bottom:10px;"></i>
+                    <span class="photo-tag" style="align-self:center;">{{ strtoupper($p['ext'] ?? 'DOKUMEN') }}</span>
+                    <div class="photo-caption" style="margin-top:4px;">{{ $p['caption'] }}</div>
+                    <span style="font-size:0.72rem; color:var(--lime-300); margin-top:8px; font-weight:700;">Tap untuk Buka / Unduh &rarr;</span>
+                </a>
+            @else
+                <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+                    <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
+                    <div class="photo-overlay">
+                        <span class="photo-tag">{{ $p['tag'] }}</span>
+                        <div class="photo-caption">{{ $p['caption'] }}</div>
+                    </div>
+                </div>
+            @endif
             @endforeach
             @foreach($cfg['photos'] as $p)
-            <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
-                <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
-                <div class="photo-overlay">
-                    <span class="photo-tag">{{ $p['tag'] }}</span>
-                    <div class="photo-caption">{{ $p['caption'] }}</div>
+            @php $mType = $p['media_type'] ?? 'image'; @endphp
+            @if($mType === 'image')
+                <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+                    <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
+                    <div class="photo-overlay">
+                        <span class="photo-tag">{{ $p['tag'] }}</span>
+                        <div class="photo-caption">{{ $p['caption'] }}</div>
+                    </div>
                 </div>
-            </div>
+            @endif
             @endforeach
         </div>
+
+        {{-- Kolase Foto Elegan (Bento Grid) --}}
+        @php
+            $collagePhotos = array_values(array_filter($cfg['photos'], fn($item) => ($item['media_type'] ?? 'image') === 'image'));
+        @endphp
+        @if(count($collagePhotos) >= 3)
+        <div style="margin-top: 18px;">
+            <div style="font-size:0.74rem; font-weight:800; color:var(--emerald-600); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">
+                <i class="fas fa-th-large"></i> Kolase Momen Sekolah
+            </div>
+            <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:8px; height:240px;">
+                <div onclick="openLightbox('{{ $collagePhotos[0]['url'] }}', '{{ addslashes($collagePhotos[0]['caption']) }}')" style="border-radius:18px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
+                    <img src="{{ $collagePhotos[0]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+                </div>
+                <div style="display:grid; grid-template-rows:1fr 1fr; gap:8px;">
+                    <div onclick="openLightbox('{{ $collagePhotos[1]['url'] }}', '{{ addslashes($collagePhotos[1]['caption']) }}')" style="border-radius:16px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
+                        <img src="{{ $collagePhotos[1]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+                    </div>
+                    <div onclick="openLightbox('{{ $collagePhotos[2]['url'] }}', '{{ addslashes($collagePhotos[2]['caption']) }}')" style="border-radius:16px; overflow:hidden; position:relative; cursor:pointer; box-shadow:0 6px 16px rgba(15,45,29,0.1);">
+                        <img src="{{ $collagePhotos[2]['url'] }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
     </section>
 
     {{-- 5. TESTIMONI VIDEO & TULISAN --}}
