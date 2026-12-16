@@ -233,6 +233,7 @@ class LandingPageController extends Controller
             'compressed_image' => 'nullable|string',
             'tag'              => 'required|string|max:40',
             'caption'          => 'required|string|max:140',
+            'orientation'      => 'nullable|in:landscape,portrait',
         ]);
 
         if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
@@ -245,10 +246,11 @@ class LandingPageController extends Controller
 
         $config = self::getConfig();
         $config['photos'][] = [
-            'url'     => $saved['url'],
-            'storage' => $saved['storage'],
-            'tag'     => $request->tag,
-            'caption' => $request->caption,
+            'url'         => $saved['url'],
+            'storage'     => $saved['storage'],
+            'tag'         => $request->tag,
+            'caption'     => $request->caption,
+            'orientation' => $request->input('orientation', 'landscape'),
         ];
 
         $this->saveConfig($config);
@@ -282,13 +284,15 @@ class LandingPageController extends Controller
         $request->validate([
             'tag'              => 'required|string|max:40',
             'caption'          => 'required|string|max:140',
+            'orientation'      => 'nullable|in:landscape,portrait',
             'compressed_image' => 'nullable|string',
         ]);
 
         $config = self::getConfig();
         if (isset($config['photos'][$index])) {
-            $config['photos'][$index]['tag']     = $request->tag;
-            $config['photos'][$index]['caption'] = $request->caption;
+            $config['photos'][$index]['tag']         = $request->tag;
+            $config['photos'][$index]['caption']     = $request->caption;
+            $config['photos'][$index]['orientation'] = $request->input('orientation', $config['photos'][$index]['orientation'] ?? 'landscape');
             if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
                 $config['photos'][$index]['url']     = $request->compressed_image;
                 $config['photos'][$index]['storage'] = null;
@@ -304,6 +308,7 @@ class LandingPageController extends Controller
         $request->validate([
             'title'       => 'required|string|max:140',
             'youtube_url' => 'required|string|max:300',
+            'orientation' => 'nullable|in:landscape,portrait',
         ]);
 
         // Konversi URL YouTube biasa / shorts / youtu.be ke embed URL
@@ -317,9 +322,10 @@ class LandingPageController extends Controller
 
         $config = self::getConfig();
         $config['videos'][] = [
-            'title'     => $request->title,
-            'embed_url' => $embedUrl,
-            'thumb'     => $thumb,
+            'title'       => $request->title,
+            'embed_url'   => $embedUrl,
+            'thumb'       => $thumb,
+            'orientation' => $request->input('orientation', str_contains($url, '/shorts/') ? 'portrait' : 'landscape'),
         ];
 
         $this->saveConfig($config);
@@ -345,6 +351,7 @@ class LandingPageController extends Controller
         $request->validate([
             'title'       => 'required|string|max:140',
             'youtube_url' => 'required|string|max:300',
+            'orientation' => 'nullable|in:landscape,portrait',
         ]);
 
         $url = trim($request->youtube_url);
@@ -357,9 +364,10 @@ class LandingPageController extends Controller
 
         $config = self::getConfig();
         if (isset($config['videos'][$index])) {
-            $config['videos'][$index]['title']     = $request->title;
-            $config['videos'][$index]['embed_url'] = $embedUrl;
-            $config['videos'][$index]['thumb']     = $thumb;
+            $config['videos'][$index]['title']       = $request->title;
+            $config['videos'][$index]['embed_url']   = $embedUrl;
+            $config['videos'][$index]['thumb']       = $thumb;
+            $config['videos'][$index]['orientation'] = $request->input('orientation', $config['videos'][$index]['orientation'] ?? 'landscape');
             $this->saveConfig($config);
         }
         return back()->with('success', 'Video testimoni berhasil diperbarui!');

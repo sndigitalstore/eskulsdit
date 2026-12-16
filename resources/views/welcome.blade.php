@@ -370,8 +370,18 @@
             box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
             cursor: pointer;
         }
+        .photo-card.portrait {
+            flex: 0 0 56%;
+            aspect-ratio: 3 / 4;
+        }
+        .video-card.portrait {
+            flex: 0 0 54%;
+            aspect-ratio: 9 / 16;
+        }
         @media (min-width: 768px) {
             .photo-card { flex: 0 0 32%; }
+            .photo-card.portrait { flex: 0 0 24%; }
+            .video-card.portrait { flex: 0 0 25%; }
         }
         .photo-card img {
             width: 100%;
@@ -897,7 +907,7 @@
 
         <div class="h-scroll" id="galleryTrack" style="scroll-snap-type: none;">
             @foreach($cfg['photos'] as $p)
-            <div class="photo-card" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+            <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
                 <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
                 <div class="photo-overlay">
                     <span class="photo-tag">{{ $p['tag'] }}</span>
@@ -906,7 +916,7 @@
             </div>
             @endforeach
             @foreach($cfg['photos'] as $p)
-            <div class="photo-card" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
+            <div class="photo-card {{ ($p['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openLightbox('{{ $p['url'] }}', '{{ addslashes($p['caption']) }}')">
                 <img src="{{ $p['url'] }}" alt="{{ $p['caption'] }}" loading="lazy">
                 <div class="photo-overlay">
                     <span class="photo-tag">{{ $p['tag'] }}</span>
@@ -927,7 +937,7 @@
         {{-- Video Testimoni --}}
         <div class="h-scroll" id="videoTrack" style="margin-bottom: 18px; scroll-snap-type: none;">
             @foreach($cfg['videos'] as $v)
-            <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
+            <div class="video-card {{ ($v['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openVideoModal('{{ $v['embed_url'] }}', '{{ $v['orientation'] ?? 'landscape' }}')">
                 <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
                 <span class="video-badge-top"><i class="fas fa-play-circle"></i> Video Testimoni</span>
                 <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
@@ -936,7 +946,7 @@
             @endforeach
             @if(count($cfg['videos']) > 1)
                 @foreach($cfg['videos'] as $v)
-                <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
+                <div class="video-card {{ ($v['orientation'] ?? 'landscape') === 'portrait' ? 'portrait' : '' }}" onclick="openVideoModal('{{ $v['embed_url'] }}', '{{ $v['orientation'] ?? 'landscape' }}')">
                     <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
                     <span class="video-badge-top"><i class="fas fa-play-circle"></i> Video Testimoni</span>
                     <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
@@ -1101,7 +1111,7 @@
 
 {{-- Modal Video --}}
 <div id="videoModal" onclick="closeVideoModal()" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.88); align-items:center; justify-content:center; padding:16px;">
-    <div onclick="event.stopPropagation()" style="width:100%; max-width:560px; background:#000; border-radius:16px; overflow:hidden; position:relative;">
+    <div id="videoBox" onclick="event.stopPropagation()" style="width:100%; max-width:560px; background:#000; border-radius:16px; overflow:hidden; position:relative;">
         <button onclick="closeVideoModal()" style="position:absolute; top:8px; right:8px; z-index:10; background:rgba(255,255,255,0.2); color:white; border:none; width:34px; height:34px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
         <iframe id="videoFrame" src="" style="width:100%; aspect-ratio:16/9; border:none;" allowfullscreen></iframe>
     </div>
@@ -1124,8 +1134,17 @@ function openLightbox(src, cap) {
     document.getElementById('lbCap').innerText = cap;
     document.getElementById('photoLightbox').style.display = 'flex';
 }
-function openVideoModal(url) {
-    document.getElementById('videoFrame').src = url + '?autoplay=1';
+function openVideoModal(url, orientation) {
+    const box = document.getElementById('videoBox');
+    const frame = document.getElementById('videoFrame');
+    if (orientation === 'portrait') {
+        box.style.maxWidth = '360px';
+        frame.style.aspectRatio = '9 / 16';
+    } else {
+        box.style.maxWidth = '560px';
+        frame.style.aspectRatio = '16 / 9';
+    }
+    frame.src = url + '?autoplay=1';
     document.getElementById('videoModal').style.display = 'flex';
 }
 function closeVideoModal() {

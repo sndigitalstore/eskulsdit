@@ -141,6 +141,13 @@
                 <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Judul / Keterangan</label>
                 <input type="text" name="caption" placeholder="Kegiatan siswa..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
             </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Orientasi</label>
+                <select name="orientation" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    <option value="landscape">Landscape (Mendatar)</option>
+                    <option value="portrait">Portrait (Tegak)</option>
+                </select>
+            </div>
             <button type="submit" style="background:#d97706; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
                 <i class="fas fa-plus"></i> Tambah Foto
             </button>
@@ -154,7 +161,7 @@
                     <span style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:10px;">{{ $p['tag'] }}</span>
                     <div style="font-weight:700; font-size:0.82rem; margin:6px 0 8px; color:#0f172a;">{{ $p['caption'] }}</div>
                     <div style="display:flex; gap:6px;">
-                        <button type="button" onclick='openEditPhotoModal({{ $idx }}, @json($p["tag"]), @json($p["caption"]))'
+                        <button type="button" onclick='openEditPhotoModal({{ $idx }}, @json($p["tag"]), @json($p["caption"]), @json($p["orientation"] ?? "landscape"))'
                                 style="flex:1; padding:6px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
                             <i class="fas fa-pen"></i> Edit
                         </button>
@@ -187,6 +194,13 @@
                 <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Link YouTube (Biasa / Shorts / Share)</label>
                 <input type="text" name="youtube_url" placeholder="https://youtu.be/..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
             </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Orientasi</label>
+                <select name="orientation" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    <option value="landscape">Landscape (16:9)</option>
+                    <option value="portrait">Portrait / Shorts (9:16)</option>
+                </select>
+            </div>
             <button type="submit" style="background:#2563eb; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
                 <i class="fas fa-plus"></i> Tambah Video
             </button>
@@ -197,7 +211,7 @@
             <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
                 <div style="font-weight:700; font-size:0.84rem; color:#0f172a;">{{ $v['title'] }}</div>
                 <div style="display:flex; gap:6px; flex-shrink:0;">
-                    <button type="button" onclick='openEditVideoModal({{ $idx }}, @json($v["title"]), @json($v["embed_url"]))'
+                    <button type="button" onclick='openEditVideoModal({{ $idx }}, @json($v["title"]), @json($v["embed_url"]), @json($v["orientation"] ?? "landscape"))'
                             style="padding:6px 10px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
                         <i class="fas fa-pen"></i>
                     </button>
@@ -396,9 +410,16 @@
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Kategori / Tag</label>
                 <input type="text" name="tag" id="epTag" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
             </div>
-            <div style="margin-bottom:16px;">
+            <div style="margin-bottom:10px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul / Keterangan</label>
                 <input type="text" name="caption" id="epCaption" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Orientasi</label>
+                <select name="orientation" id="epOrientation" style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    <option value="landscape">Landscape (Mendatar)</option>
+                    <option value="portrait">Portrait (Tegak)</option>
+                </select>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
                 <button type="button" onclick="document.getElementById('editPhotoModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
@@ -418,9 +439,16 @@
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Video</label>
                 <input type="text" name="title" id="evTitle" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
             </div>
-            <div style="margin-bottom:16px;">
+            <div style="margin-bottom:10px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link YouTube</label>
                 <input type="text" name="youtube_url" id="evUrl" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Orientasi</label>
+                <select name="orientation" id="evOrientation" style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    <option value="landscape">Landscape (16:9)</option>
+                    <option value="portrait">Portrait / Shorts (9:16)</option>
+                </select>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
                 <button type="button" onclick="document.getElementById('editVideoModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
@@ -512,15 +540,17 @@ function openEditAchModal(idx, title, level, year) {
     document.getElementById('editAchForm').action = "{{ url('/landing-settings/achievements') }}/" + idx;
     document.getElementById('editAchModal').style.display = 'flex';
 }
-function openEditPhotoModal(idx, tag, caption) {
+function openEditPhotoModal(idx, tag, caption, orientation) {
     document.getElementById('epTag').value = tag;
     document.getElementById('epCaption').value = caption;
+    document.getElementById('epOrientation').value = orientation || 'landscape';
     document.getElementById('editPhotoForm').action = "{{ url('/landing-settings/photos') }}/" + idx;
     document.getElementById('editPhotoModal').style.display = 'flex';
 }
-function openEditVideoModal(idx, title, url) {
+function openEditVideoModal(idx, title, url, orientation) {
     document.getElementById('evTitle').value = title;
     document.getElementById('evUrl').value = url;
+    document.getElementById('evOrientation').value = orientation || 'landscape';
     document.getElementById('editVideoForm').action = "{{ url('/landing-settings/videos') }}/" + idx;
     document.getElementById('editVideoModal').style.display = 'flex';
 }
