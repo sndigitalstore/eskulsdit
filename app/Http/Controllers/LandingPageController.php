@@ -23,8 +23,11 @@ class LandingPageController extends Controller
             'hero_badge' => 'Penerimaan Peserta Didik Baru',
             'tagline'    => 'Sekolah Bahagia dengan Mimpi Luar Biasa',
             'hero_desc'  => "Membentuk generasi Qur'ani yang berakhlak mulia, cerdas, berjiwa pemimpin, dan peduli lingkungan bersama SDIT AN NADZIR.",
-            'admisi_url'    => 'https://admisi.annadzir.sch.id',
-            'accreditation' => 'A',
+            'admisi_url'         => 'https://admisi.annadzir.sch.id',
+            'accreditation'      => 'A',
+            'show_students'      => true,
+            'show_accreditation' => true,
+            'show_eskuls'        => true,
             'hero_image'    => 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=900&q=80',
             'wa_number'     => '6281234567890',
             'maps_url'      => 'https://maps.google.com/?q=SDIT+AN+NADZIR+Cinangka+Serang',
@@ -185,8 +188,11 @@ class LandingPageController extends Controller
         $config['hero_badge']    = $request->hero_badge;
         $config['tagline']       = $request->tagline;
         $config['hero_desc']     = $request->hero_desc;
-        $config['admisi_url']    = $request->admisi_url;
-        $config['accreditation'] = $request->accreditation;
+        $config['admisi_url']         = $request->admisi_url;
+        $config['accreditation']      = $request->accreditation;
+        $config['show_students']      = $request->boolean('show_students');
+        $config['show_accreditation'] = $request->boolean('show_accreditation');
+        $config['show_eskuls']        = $request->boolean('show_eskuls');
         $config['wa_number']     = preg_replace('/[^0-9]/', '', (string) $request->wa_number);
         $config['maps_url']      = $request->maps_url ?? '';
         $config['instagram_url'] = $request->instagram_url ?? '';

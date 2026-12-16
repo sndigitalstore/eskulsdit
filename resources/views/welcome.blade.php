@@ -711,24 +711,38 @@
         </section>
     </div>
 
-    {{-- 1B. STATISTIK SINGKAT (REAL-TIME DB) --}}
-    <div class="stats-strip reveal">
+    {{-- 1B. STATISTIK SINGKAT (REAL-TIME DB & FLEKSIBEL ON/OFF) --}}
+    @php
+        $showSt  = $cfg['show_students'] ?? true;
+        $showAcc = $cfg['show_accreditation'] ?? true;
+        $showEsk = $cfg['show_eskuls'] ?? true;
+        $statCols = ($showSt ? 1 : 0) + ($showAcc ? 1 : 0) + ($showEsk ? 1 : 0);
+    @endphp
+    @if($statCols > 0)
+    <div class="stats-strip reveal" style="grid-template-columns: repeat({{ $statCols }}, 1fr);">
+        @if($showSt)
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-users"></i></div>
             <div class="stat-val">{{ number_format($liveStudentCount, 0, ',', '.') }}</div>
             <div class="stat-lbl">Siswa Aktif</div>
         </div>
+        @endif
+        @if($showAcc)
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-award"></i></div>
             <div class="stat-val">{{ $cfg['accreditation'] ?? 'A' }}</div>
             <div class="stat-lbl">Akreditasi</div>
         </div>
+        @endif
+        @if($showEsk)
         <div class="stat-item">
             <div class="stat-ico"><i class="fas fa-futbol"></i></div>
             <div class="stat-val">{{ $liveEskulCount }}</div>
             <div class="stat-lbl">Ekstrakurikuler</div>
         </div>
+        @endif
     </div>
+    @endif
 
     {{-- 2. S.M.I.L.E --}}
     <section id="smile" class="sec sec-luxury reveal">

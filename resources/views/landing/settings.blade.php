@@ -98,6 +98,23 @@
                     <input type="text" name="cta_desc" value="{{ $config['cta_desc'] }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
                 </div>
             </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-bottom:16px;">
+                <div style="font-size:0.8rem; font-weight:800; color:#0f172a; margin-bottom:8px;">Tampilkan Statistik di Landing Page (On / Off):</div>
+                <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:0.84rem; font-weight:700; color:#334155;">
+                    <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <input type="checkbox" name="show_students" value="1" {{ ($config['show_students'] ?? true) ? 'checked' : '' }} style="width:17px; height:17px; accent-color:#059669;">
+                        <span>Siswa Aktif</span>
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <input type="checkbox" name="show_accreditation" value="1" {{ ($config['show_accreditation'] ?? true) ? 'checked' : '' }} style="width:17px; height:17px; accent-color:#059669;">
+                        <span>Akreditasi</span>
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <input type="checkbox" name="show_eskuls" value="1" {{ ($config['show_eskuls'] ?? true) ? 'checked' : '' }} style="width:17px; height:17px; accent-color:#059669;">
+                        <span>Ekstrakurikuler</span>
+                    </label>
+                </div>
+            </div>
             <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
                 <i class="fas fa-save"></i> Simpan Teks Utama
             </button>
