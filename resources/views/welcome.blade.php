@@ -467,9 +467,14 @@
         @media (min-width: 768px) {
             .video-card { flex: 0 0 46%; }
         }
+        @keyframes kenBurns {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
         .video-card img {
-            width: 100%; height: 100%; object-fit: cover; opacity: 0.82;
-            transition: transform 0.45s ease, opacity 0.3s ease;
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.84;
+            animation: kenBurns 12s ease-in-out infinite;
+            transition: opacity 0.3s ease;
         }
         .video-card:hover img { transform: scale(1.05); opacity: 0.9; }
         .video-badge-top {
@@ -832,7 +837,7 @@
         </div>
 
         {{-- Video Testimoni --}}
-        <div class="h-scroll" style="margin-bottom: 18px;">
+        <div class="h-scroll" id="videoTrack" style="margin-bottom: 18px; scroll-snap-type: none;">
             @foreach($cfg['videos'] as $v)
             <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
                 <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
@@ -841,6 +846,16 @@
                 <div class="video-label">{{ $v['title'] }}</div>
             </div>
             @endforeach
+            @if(count($cfg['videos']) > 1)
+                @foreach($cfg['videos'] as $v)
+                <div class="video-card" onclick="openVideoModal('{{ $v['embed_url'] }}')">
+                    <img src="{{ $v['thumb'] }}" alt="{{ $v['title'] }}" loading="lazy">
+                    <span class="video-badge-top"><i class="fas fa-play-circle"></i> Video Testimoni</span>
+                    <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
+                    <div class="video-label">{{ $v['title'] }}</div>
+                </div>
+                @endforeach
+            @endif
         </div>
 
         {{-- Testimoni Tulisan (Tampilan Ke Bawah) --}}
@@ -1026,13 +1041,12 @@ function closeVideoModal() {
     document.getElementById('videoModal').style.display = 'none';
 }
 
-// Auto-scroll lembut ke kiri untuk Galeri Foto Kegiatan (jeda saat disentuh/hover)
-(function() {
-    const track = document.getElementById('galleryTrack');
+// Auto-scroll lembut ke kiri untuk Galeri Foto & Video Testimoni (jeda saat disentuh/hover)
+function initAutoScroll(trackId, speed) {
+    const track = document.getElementById(trackId);
     if (!track) return;
     let paused = false;
     let pos = 0;
-    const speed = 0.45; // pelan & elegan
 
     track.addEventListener('mouseenter', () => { paused = true; });
     track.addEventListener('mouseleave', () => { paused = false; pos = track.scrollLeft; });
@@ -1051,7 +1065,9 @@ function closeVideoModal() {
         requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
-})();
+}
+initAutoScroll('galleryTrack', 0.45);
+initAutoScroll('videoTrack', 0.35);
 </script>
 </body>
 </html>
