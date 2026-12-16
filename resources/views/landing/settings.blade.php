@@ -136,12 +136,18 @@
                 <div style="padding:10px;">
                     <span style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:10px;">{{ $p['tag'] }}</span>
                     <div style="font-weight:700; font-size:0.82rem; margin:6px 0 8px; color:#0f172a;">{{ $p['caption'] }}</div>
-                    <form action="{{ route('landing-settings.photos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus foto ini?')">
-                        @csrf @method('DELETE')
-                        <button type="submit" style="width:100%; padding:6px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
-                            <i class="fas fa-trash"></i> Hapus
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" onclick='openEditPhotoModal({{ $idx }}, @json($p["tag"]), @json($p["caption"]))'
+                                style="flex:1; padding:6px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-pen"></i> Edit
                         </button>
-                    </form>
+                        <form action="{{ route('landing-settings.photos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus foto ini?')" style="flex:1;">
+                            @csrf @method('DELETE')
+                            <button type="submit" style="width:100%; padding:6px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
             @endforeach
@@ -173,12 +179,18 @@
             @foreach($config['videos'] as $idx => $v)
             <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
                 <div style="font-weight:700; font-size:0.84rem; color:#0f172a;">{{ $v['title'] }}</div>
-                <form action="{{ route('landing-settings.videos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus video ini?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
-                        <i class="fas fa-trash"></i>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button type="button" onclick='openEditVideoModal({{ $idx }}, @json($v["title"]), @json($v["embed_url"]))'
+                            style="padding:6px 10px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-pen"></i>
                     </button>
-                </form>
+                    <form action="{{ route('landing-settings.videos.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus video ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
             @endforeach
         </div>
@@ -219,12 +231,18 @@
                     <div style="font-weight:800; font-size:0.82rem; color:#0f172a;">{{ $t['name'] }}</div>
                     <div style="font-size:0.74rem; color:#64748b;">{{ $t['role'] }}</div>
                 </div>
-                <form action="{{ route('landing-settings.testimonials.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus testimoni ini?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
-                        <i class="fas fa-trash"></i> Hapus
+                <div style="display:flex; gap:6px;">
+                    <button type="button" onclick='openEditTestiModal({{ $idx }}, @json($t["name"]), @json($t["role"]), @json($t["quote"]))'
+                            style="flex:1; padding:6px 10px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-pen"></i> Edit
                     </button>
-                </form>
+                    <form action="{{ route('landing-settings.testimonials.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus testimoni ini?')" style="flex:1;">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="width:100%; padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </form>
+                </div>
             </div>
             @endforeach
         </div>
@@ -258,12 +276,18 @@
                     <div style="font-weight:800; font-size:0.84rem; color:#0f172a; margin-bottom:4px;">{{ $faq['q'] }}</div>
                     <div style="font-size:0.8rem; color:#475569;">{{ $faq['a'] }}</div>
                 </div>
-                <form action="{{ route('landing-settings.faqs.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus FAQ ini?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" style="padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
-                        <i class="fas fa-trash"></i> Hapus
+                <div style="display:flex; gap:6px;">
+                    <button type="button" onclick='openEditFaqModal({{ $idx }}, @json($faq["q"]), @json($faq["a"]))'
+                            style="flex:1; padding:6px 10px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-pen"></i> Edit
                     </button>
-                </form>
+                    <form action="{{ route('landing-settings.faqs.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus FAQ ini?')" style="flex:1;">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="width:100%; padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </form>
+                </div>
             </div>
             @endforeach
         </div>
@@ -271,7 +295,128 @@
 
 </div>
 
+{{-- Modal Edit Foto --}}
+<div id="editPhotoModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:18px; width:100%; max-width:440px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800;">Edit Foto Kegiatan</h3>
+        <form id="editPhotoForm" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)">
+            @csrf @method('PUT')
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Ganti Foto (Opsional)</label>
+                <input type="file" name="photo" accept="image/*" style="width:100%; font-size:0.82rem;">
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Kategori / Tag</label>
+                <input type="text" name="tag" id="epTag" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul / Keterangan</label>
+                <input type="text" name="caption" id="epCaption" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="document.getElementById('editPhotoModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
+                <button type="submit" style="padding:8px 16px; border-radius:8px; border:none; background:#1d4ed8; color:white; font-weight:800; cursor:pointer;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Edit Video --}}
+<div id="editVideoModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:18px; width:100%; max-width:440px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800;">Edit Video Testimoni</h3>
+        <form id="editVideoForm" method="POST">
+            @csrf @method('PUT')
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Video</label>
+                <input type="text" name="title" id="evTitle" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Link YouTube</label>
+                <input type="text" name="youtube_url" id="evUrl" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="document.getElementById('editVideoModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
+                <button type="submit" style="padding:8px 16px; border-radius:8px; border:none; background:#1d4ed8; color:white; font-weight:800; cursor:pointer;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Edit Testimoni --}}
+<div id="editTestiModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:18px; width:100%; max-width:440px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800;">Edit Testimoni Tulisan</h3>
+        <form id="editTestiForm" method="POST">
+            @csrf @method('PUT')
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Nama</label>
+                <input type="text" name="name" id="etName" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Keterangan / Wali Murid</label>
+                <input type="text" name="role" id="etRole" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Isi Testimoni</label>
+                <textarea name="quote" id="etQuote" rows="3" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="document.getElementById('editTestiModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
+                <button type="submit" style="padding:8px 16px; border-radius:8px; border:none; background:#1d4ed8; color:white; font-weight:800; cursor:pointer;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Edit FAQ --}}
+<div id="editFaqModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:18px; width:100%; max-width:440px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800;">Edit FAQ PPDB</h3>
+        <form id="editFaqForm" method="POST">
+            @csrf @method('PUT')
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Pertanyaan</label>
+                <input type="text" name="q" id="efQ" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Jawaban</label>
+                <textarea name="a" id="efA" rows="3" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="document.getElementById('editFaqModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
+                <button type="submit" style="padding:8px 16px; border-radius:8px; border:none; background:#1d4ed8; color:white; font-weight:800; cursor:pointer;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+function openEditPhotoModal(idx, tag, caption) {
+    document.getElementById('epTag').value = tag;
+    document.getElementById('epCaption').value = caption;
+    document.getElementById('editPhotoForm').action = "{{ url('/landing-settings/photos') }}/" + idx;
+    document.getElementById('editPhotoModal').style.display = 'flex';
+}
+function openEditVideoModal(idx, title, url) {
+    document.getElementById('evTitle').value = title;
+    document.getElementById('evUrl').value = url;
+    document.getElementById('editVideoForm').action = "{{ url('/landing-settings/videos') }}/" + idx;
+    document.getElementById('editVideoModal').style.display = 'flex';
+}
+function openEditTestiModal(idx, name, role, quote) {
+    document.getElementById('etName').value = name;
+    document.getElementById('etRole').value = role;
+    document.getElementById('etQuote').value = quote;
+    document.getElementById('editTestiForm').action = "{{ url('/landing-settings/testimonials') }}/" + idx;
+    document.getElementById('editTestiModal').style.display = 'flex';
+}
+function openEditFaqModal(idx, q, a) {
+    document.getElementById('efQ').value = q;
+    document.getElementById('efA').value = a;
+    document.getElementById('editFaqForm').action = "{{ url('/landing-settings/faqs') }}/" + idx;
+    document.getElementById('editFaqModal').style.display = 'flex';
+}
 // Kompresi gambar otomatis di browser sebelum upload (5MB -> ~120KB) agar upload super cepat di HP & Laptop
 function compressAndSubmit(form, event) {
     const fileInput = form.querySelector('input[type="file"]');

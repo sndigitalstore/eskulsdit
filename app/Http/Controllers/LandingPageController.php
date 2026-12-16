@@ -252,6 +252,28 @@ class LandingPageController extends Controller
         return back()->with('success', 'Foto kegiatan berhasil dihapus.');
     }
 
+    public function updatePhoto(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'tag'              => 'required|string|max:40',
+            'caption'          => 'required|string|max:140',
+            'compressed_image' => 'nullable|string',
+        ]);
+
+        $config = self::getConfig();
+        if (isset($config['photos'][$index])) {
+            $config['photos'][$index]['tag']     = $request->tag;
+            $config['photos'][$index]['caption'] = $request->caption;
+            if ($request->filled('compressed_image') && str_starts_with($request->compressed_image, 'data:image/')) {
+                $config['photos'][$index]['url']     = $request->compressed_image;
+                $config['photos'][$index]['storage'] = null;
+            }
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Foto kegiatan berhasil diperbarui!');
+    }
+
     public function storeVideo(Request $request)
     {
         $this->checkAccess();
@@ -293,6 +315,32 @@ class LandingPageController extends Controller
         return back()->with('success', 'Video testimoni berhasil dihapus.');
     }
 
+    public function updateVideo(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title'       => 'required|string|max:140',
+            'youtube_url' => 'required|string|max:300',
+        ]);
+
+        $url = trim($request->youtube_url);
+        $videoId = null;
+        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $m)) {
+            $videoId = $m[1];
+        }
+        $embedUrl = $videoId ? "https://www.youtube.com/embed/{$videoId}" : $url;
+        $thumb = $videoId ? "https://img.youtube.com/vi/{$videoId}/hqdefault.jpg" : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80';
+
+        $config = self::getConfig();
+        if (isset($config['videos'][$index])) {
+            $config['videos'][$index]['title']     = $request->title;
+            $config['videos'][$index]['embed_url'] = $embedUrl;
+            $config['videos'][$index]['thumb']     = $thumb;
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Video testimoni berhasil diperbarui!');
+    }
+
     public function storeTestimonial(Request $request)
     {
         $this->checkAccess();
@@ -326,6 +374,27 @@ class LandingPageController extends Controller
         return back()->with('success', 'Testimoni berhasil dihapus.');
     }
 
+    public function updateTestimonial(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'name'  => 'required|string|max:80',
+            'role'  => 'required|string|max:80',
+            'quote' => 'required|string|max:500',
+        ]);
+
+        $config = self::getConfig();
+        if (isset($config['testimonials'][$index])) {
+            $config['testimonials'][$index] = [
+                'name'  => $request->name,
+                'role'  => $request->role,
+                'quote' => $request->quote,
+            ];
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Testimoni berhasil diperbarui!');
+    }
+
     public function storeFaq(Request $request)
     {
         $this->checkAccess();
@@ -353,5 +422,24 @@ class LandingPageController extends Controller
             $this->saveConfig($config);
         }
         return back()->with('success', 'FAQ berhasil dihapus.');
+    }
+
+    public function updateFaq(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'q' => 'required|string|max:250',
+            'a' => 'required|string|max:600',
+        ]);
+
+        $config = self::getConfig();
+        if (isset($config['faqs'][$index])) {
+            $config['faqs'][$index] = [
+                'q' => $request->q,
+                'a' => $request->a,
+            ];
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'FAQ berhasil diperbarui!');
     }
 }

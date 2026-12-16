@@ -210,12 +210,16 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/landing-settings', [\App\Http\Controllers\LandingPageController::class, 'index'])->name('landing-settings.index');
         Route::post('/landing-settings/general', [\App\Http\Controllers\LandingPageController::class, 'updateGeneral'])->name('landing-settings.general');
         Route::post('/landing-settings/photos', [\App\Http\Controllers\LandingPageController::class, 'storePhoto'])->name('landing-settings.photos.store');
+        Route::put('/landing-settings/photos/{index}', [\App\Http\Controllers\LandingPageController::class, 'updatePhoto'])->name('landing-settings.photos.update');
         Route::delete('/landing-settings/photos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyPhoto'])->name('landing-settings.photos.destroy');
         Route::post('/landing-settings/videos', [\App\Http\Controllers\LandingPageController::class, 'storeVideo'])->name('landing-settings.videos.store');
+        Route::put('/landing-settings/videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateVideo'])->name('landing-settings.videos.update');
         Route::delete('/landing-settings/videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyVideo'])->name('landing-settings.videos.destroy');
         Route::post('/landing-settings/testimonials', [\App\Http\Controllers\LandingPageController::class, 'storeTestimonial'])->name('landing-settings.testimonials.store');
+        Route::put('/landing-settings/testimonials/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateTestimonial'])->name('landing-settings.testimonials.update');
         Route::delete('/landing-settings/testimonials/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyTestimonial'])->name('landing-settings.testimonials.destroy');
         Route::post('/landing-settings/faqs', [\App\Http\Controllers\LandingPageController::class, 'storeFaq'])->name('landing-settings.faqs.store');
+        Route::put('/landing-settings/faqs/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateFaq'])->name('landing-settings.faqs.update');
         Route::delete('/landing-settings/faqs/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyFaq'])->name('landing-settings.faqs.destroy');
 
         Route::get('/grades/import', [\App\Http\Controllers\GradeImportController::class, 'index'])->name('grades.import');
