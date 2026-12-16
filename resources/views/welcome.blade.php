@@ -1119,7 +1119,7 @@
             <i class="fas fa-map-marker-alt" style="color:var(--lime-300); margin-right:6px;"></i>
             Bendungan Karet Cisirih, Kp. Cukang RT.09/RW.02, Desa Kamasan, Kec. Cinangka, Kab. Serang, Banten 42167<br>
             <i class="fas fa-clock" style="color:var(--lime-300); margin-right:6px; margin-top:6px;"></i>
-            Layanan Sekolah: Senin – Jumat, 07.00 – 15.00 WIB
+            Layanan Sekolah: Senin – Jum'at, 07.15 – 14.30 WIB
         </p>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
