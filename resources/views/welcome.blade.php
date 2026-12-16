@@ -820,6 +820,32 @@
         </div>
     </section>
 
+    {{-- 3B. PRESTASI SEKOLAH & SISWA --}}
+    @if(!empty($cfg['achievements']))
+    <section class="sec reveal" style="padding-top: 6px;">
+        <div class="sec-head">
+            <div class="sec-kicker">Capaian &amp; Kebanggaan</div>
+            <h2 class="sec-title">Prestasi Siswa &amp; Sekolah</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            @foreach($cfg['achievements'] as $ach)
+            <div style="background: linear-gradient(135deg, #ffffff 0%, #fefce8 100%); border: 1.5px solid #fde68a; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.06);">
+                <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div style="flex:1;">
+                    <div style="font-weight: 800; font-size: 0.9rem; color: var(--slate-900); line-height: 1.3;">{{ $ach['title'] }}</div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.74rem; font-weight: 700;">
+                        <span style="background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 20px;">{{ $ach['level'] }}</span>
+                        <span style="color: var(--slate-500);"><i class="far fa-calendar-alt"></i> {{ $ach['year'] }}</span>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     {{-- 4. GALERI FOTO KEGIATAN (SWIPEABLE) --}}
     <section id="kabar" class="sec reveal" style="background: #f8fafc;">
         <div class="sec-head" style="display:flex; justify-content:space-between; align-items:flex-end;">

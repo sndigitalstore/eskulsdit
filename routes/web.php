@@ -249,6 +249,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/landing-settings/faqs', [\App\Http\Controllers\LandingPageController::class, 'storeFaq'])->name('landing-settings.faqs.store');
         Route::put('/landing-settings/faqs/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateFaq'])->name('landing-settings.faqs.update');
         Route::delete('/landing-settings/faqs/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyFaq'])->name('landing-settings.faqs.destroy');
+        Route::post('/landing-settings/achievements', [\App\Http\Controllers\LandingPageController::class, 'storeAchievement'])->name('landing-settings.achievements.store');
+        Route::put('/landing-settings/achievements/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateAchievement'])->name('landing-settings.achievements.update');
+        Route::delete('/landing-settings/achievements/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyAchievement'])->name('landing-settings.achievements.destroy');
     });
 
     Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');

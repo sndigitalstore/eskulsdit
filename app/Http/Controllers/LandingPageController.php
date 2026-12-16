@@ -91,6 +91,18 @@ class LandingPageController extends Controller
                     'quote' => 'Program SMILE benar-benar terasa. Anak jadi lebih mandiri, berani tampil, dan laporan perkembangan Tilawati & Tahfidz-nya sangat jelas.',
                 ],
             ],
+            'achievements' => [
+                [
+                    'title' => 'Juara 1 Lomba Tahfidz Al-Qur\'an',
+                    'level' => 'Tingkat Kecamatan',
+                    'year'  => '2026',
+                ],
+                [
+                    'title' => 'Juara 2 Turnamen Futsal Pelajar',
+                    'level' => 'Tingkat Kabupaten',
+                    'year'  => '2026',
+                ],
+            ],
         ];
     }
 
@@ -447,5 +459,57 @@ class LandingPageController extends Controller
             $this->saveConfig($config);
         }
         return back()->with('success', 'FAQ berhasil diperbarui!');
+    }
+
+    public function storeAchievement(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title' => 'required|string|max:160',
+            'level' => 'required|string|max:80',
+            'year'  => 'required|string|max:10',
+        ]);
+
+        $config = self::getConfig();
+        $config['achievements'][] = [
+            'title' => $request->title,
+            'level' => $request->level,
+            'year'  => $request->year,
+        ];
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Prestasi berhasil ditambahkan!');
+    }
+
+    public function updateAchievement(Request $request, $index)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'title' => 'required|string|max:160',
+            'level' => 'required|string|max:80',
+            'year'  => 'required|string|max:10',
+        ]);
+
+        $config = self::getConfig();
+        if (isset($config['achievements'][$index])) {
+            $config['achievements'][$index] = [
+                'title' => $request->title,
+                'level' => $request->level,
+                'year'  => $request->year,
+            ];
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Prestasi berhasil diperbarui!');
+    }
+
+    public function destroyAchievement($index)
+    {
+        $this->checkAccess();
+        $config = self::getConfig();
+        if (isset($config['achievements'][$index])) {
+            array_splice($config['achievements'], (int) $index, 1);
+            $this->saveConfig($config);
+        }
+        return back()->with('success', 'Prestasi berhasil dihapus.');
     }
 }

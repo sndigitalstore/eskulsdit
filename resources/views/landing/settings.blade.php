@@ -310,6 +310,55 @@
         </div>
     </div>
 
+    {{-- 6. Daftar Prestasi Sekolah & Siswa --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-trophy" style="color:#f59e0b;"></i> Daftar Prestasi Sekolah &amp; Siswa ({{ count($config['achievements'] ?? []) }})
+        </h3>
+
+        <form action="{{ route('landing-settings.achievements.store') }}" method="POST" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            @csrf
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Nama Prestasi / Juara</label>
+                <input type="text" name="title" placeholder="Juara 1 Lomba Tahfidz..." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Tingkat</label>
+                <input type="text" name="level" placeholder="Tingkat Kecamatan / Kab." required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Tahun</label>
+                <input type="text" name="year" value="{{ date('Y') }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <button type="submit" style="background:#d97706; color:white; border:none; padding:9px 16px; border-radius:9px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Prestasi
+            </button>
+        </form>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
+            @foreach(($config['achievements'] ?? []) as $idx => $ach)
+            <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                    <div style="font-weight:800; font-size:0.86rem; color:#0f172a; margin-bottom:4px;">{{ $ach['title'] }}</div>
+                    <div style="font-size:0.76rem; color:#64748b;">{{ $ach['level'] }} &bull; {{ $ach['year'] }}</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" onclick='openEditAchModal({{ $idx }}, @json($ach["title"]), @json($ach["level"]), @json($ach["year"]))'
+                            style="flex:1; padding:6px 10px; border-radius:7px; border:none; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-pen"></i> Edit
+                    </button>
+                    <form action="{{ route('landing-settings.achievements.destroy', $idx) }}" method="POST" onsubmit="return confirm('Hapus prestasi ini?')" style="flex:1;">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="width:100%; padding:6px 10px; border-radius:7px; border:none; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
 </div>
 
 {{-- Modal Edit Foto --}}
@@ -408,7 +457,40 @@
     </div>
 </div>
 
+{{-- Modal Edit Prestasi --}}
+<div id="editAchModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:18px; width:100%; max-width:440px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 14px; font-size:1.05rem; font-weight:800;">Edit Prestasi</h3>
+        <form id="editAchForm" method="POST">
+            @csrf @method('PUT')
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Nama Prestasi / Juara</label>
+                <input type="text" name="title" id="eaTitle" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:10px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Tingkat</label>
+                <input type="text" name="level" id="eaLevel" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Tahun</label>
+                <input type="text" name="year" id="eaYear" required style="width:100%; padding:9px 10px; border-radius:9px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="document.getElementById('editAchModal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;">Batal</button>
+                <button type="submit" style="padding:8px 16px; border-radius:8px; border:none; background:#1d4ed8; color:white; font-weight:800; cursor:pointer;">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+function openEditAchModal(idx, title, level, year) {
+    document.getElementById('eaTitle').value = title;
+    document.getElementById('eaLevel').value = level;
+    document.getElementById('eaYear').value = year;
+    document.getElementById('editAchForm').action = "{{ url('/landing-settings/achievements') }}/" + idx;
+    document.getElementById('editAchModal').style.display = 'flex';
+}
 function openEditPhotoModal(idx, tag, caption) {
     document.getElementById('epTag').value = tag;
     document.getElementById('epCaption').value = caption;
