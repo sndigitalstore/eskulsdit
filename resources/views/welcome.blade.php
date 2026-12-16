@@ -621,15 +621,45 @@
             100% { left: 200%; }
         }
 
-        /* Smooth Scroll Reveal Animation */
+        /* Smooth Scroll Reveal Animation (Spring Curve + Stagger) */
         .reveal {
             opacity: 0;
-            transform: translateY(22px) scale(0.98);
-            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(28px) scale(0.97);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
         .reveal.visible {
             opacity: 1;
             transform: translateY(0) scale(1);
+        }
+        .reveal .smile-card,
+        .reveal .prog-card,
+        .reveal .testi-card,
+        .reveal details {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible .smile-card,
+        .reveal.visible .prog-card,
+        .reveal.visible .testi-card,
+        .reveal.visible details {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal.visible .smile-card:nth-child(1), .reveal.visible .prog-card:nth-child(1), .reveal.visible details:nth-child(1) { transition-delay: 0.06s; }
+        .reveal.visible .smile-card:nth-child(2), .reveal.visible .prog-card:nth-child(2), .reveal.visible details:nth-child(2) { transition-delay: 0.14s; }
+        .reveal.visible .smile-card:nth-child(3), .reveal.visible .prog-card:nth-child(3), .reveal.visible details:nth-child(3) { transition-delay: 0.22s; }
+        .reveal.visible .smile-card:nth-child(4), .reveal.visible .prog-card:nth-child(4), .reveal.visible details:nth-child(4) { transition-delay: 0.30s; }
+        .reveal.visible .smile-card:nth-child(5) { transition-delay: 0.38s; }
+        .scroll-progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--emerald-600), var(--lime-400));
+            z-index: 9999;
+            transition: width 0.08s linear;
         }
         .hero-badge-dot { animation: pulseGlow 2s infinite; }
         .hero-smile-pill { animation: floatGentle 3.6s ease-in-out infinite; }
@@ -675,6 +705,7 @@
     </style>
 </head>
 <body>
+<div class="scroll-progress-bar" id="scrollProgressBar"></div>
 
 <div class="app-shell">
 
@@ -1197,7 +1228,7 @@
 </div>
 
 <script>
-// Smooth Scroll Reveal
+// Smooth Scroll Reveal + Top Progress Bar
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -1205,8 +1236,16 @@ const observer = new IntersectionObserver((entries) => {
             observer.unobserve(entry.target);
         }
     });
-}, { threshold: 0.12 });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+window.addEventListener('scroll', () => {
+    const bar = document.getElementById('scrollProgressBar');
+    if (!bar) return;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0;
+    bar.style.width = pct + '%';
+}, { passive: true });
 
 function openLightbox(src, cap) {
     document.getElementById('lbImg').src = src;
