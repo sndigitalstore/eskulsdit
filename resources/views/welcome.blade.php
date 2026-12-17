@@ -1096,12 +1096,24 @@
         </div>
         <div class="h-scroll">
             @foreach($cfg['activity_videos'] as $av)
-            <a href="{{ $av['video_url'] }}" target="_blank" class="video-card {{ ($av['orientation'] ?? 'portrait') === 'portrait' ? 'portrait' : '' }}" style="text-decoration:none; display:block;">
+            @php
+                $rawUrl = $av['video_url'] ?? '';
+                $embedUrl = $rawUrl;
+                if (preg_match('/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/', $rawUrl, $m)) {
+                    $embedUrl = 'https://www.youtube.com/embed/' . $m[1] . '?autoplay=1';
+                } elseif (preg_match('/tiktok\.com\/.*\/video\/(\d+)/', $rawUrl, $m)) {
+                    $embedUrl = 'https://www.tiktok.com/embed/v2/' . $m[1];
+                } elseif (preg_match('/instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/', $rawUrl, $m)) {
+                    $embedUrl = 'https://www.instagram.com/p/' . $m[1] . '/embed/';
+                }
+            @endphp
+            <div class="video-card {{ ($av['orientation'] ?? 'portrait') === 'portrait' ? 'portrait' : '' }}"
+                 onclick="openVideoModal('{{ $embedUrl }}', '{{ $av['orientation'] ?? 'portrait' }}')">
                 <img src="{{ $av['thumb'] }}" alt="{{ $av['title'] }}" loading="lazy">
                 <span class="video-badge-top"><i class="fas fa-film"></i> {{ $av['platform'] }}</span>
                 <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
                 <div class="video-label">{{ $av['title'] }}</div>
-            </a>
+            </div>
             @endforeach
         </div>
     </section>
