@@ -414,6 +414,129 @@
         </form>
     </div>
 
+    {{-- 7B. Karakter S.M.I.L.E --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-star" style="color:#059669;"></i> Karakter S.M.I.L.E
+        </h3>
+        <form action="{{ route('landing-settings.smile') }}" method="POST">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Subjudul (Kicker)</label>
+                    <input type="text" name="smile_kicker" value="{{ $config['smile_kicker'] ?? 'Karakter Utama Siswa' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Utama</label>
+                    <input type="text" name="smile_title" value="{{ $config['smile_title'] ?? 'S.M.I.L.E' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                @foreach(($config['smile_items'] ?? []) as $idx => $sItem)
+                <div style="display:grid; grid-template-columns:70px 1fr 2fr; gap:10px; align-items:center; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;">
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Huruf</label>
+                        <input type="text" name="items[{{ $idx }}][letter]" value="{{ $sItem['letter'] ?? '' }}" required maxlength="10" style="width:100%; padding:8px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:800; text-align:center; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Kata / Nilai</label>
+                        <input type="text" name="items[{{ $idx }}][word]" value="{{ $sItem['word'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Penjelasan</label>
+                        <input type="text" name="items[{{ $idx }}][desc]" value="{{ $sItem['desc'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    </div>
+                </div>
+                @endforeach
+            </div>
+
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan S.M.I.L.E
+            </button>
+        </form>
+    </div>
+
+    {{-- 7C. Program Unggulan Sekolah --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:1.08rem; font-weight:800; color:#0f172a;">
+                <i class="fas fa-award" style="color:#059669;"></i> Program Unggulan Sekolah
+            </h3>
+            <button type="button" onclick="addProgramRow()" style="background:#ecfdf5; color:#047857; border:1.5px solid #10b981; padding:6px 12px; border-radius:8px; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Program
+            </button>
+        </div>
+        <form action="{{ route('landing-settings.programs') }}" method="POST">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Subjudul (Kicker)</label>
+                    <input type="text" name="program_kicker" value="{{ $config['program_kicker'] ?? 'Kurikulum & Pembinaan' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Utama</label>
+                    <input type="text" name="program_title" value="{{ $config['program_title'] ?? 'Program Unggulan Sekolah' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <div id="programItemsContainer" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                @foreach(($config['program_items'] ?? []) as $idx => $pItem)
+                <div class="program-row" style="display:grid; grid-template-columns:160px 1fr 1.6fr auto; gap:10px; align-items:end; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;">
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Ikon (FontAwesome)</label>
+                        <input type="text" name="items[{{ $idx }}][icon]" value="{{ $pItem['icon'] ?? 'fas fa-star' }}" placeholder="fas fa-quran" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Nama Program</label>
+                        <input type="text" name="items[{{ $idx }}][title]" value="{{ $pItem['title'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Deskripsi Singkat</label>
+                        <input type="text" name="items[{{ $idx }}][desc]" value="{{ $pItem['desc'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    </div>
+                    <button type="button" onclick="this.closest('.program-row').remove()" title="Hapus Program" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:8px 11px; border-radius:8px; cursor:pointer;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                @endforeach
+            </div>
+
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Program Unggulan
+            </button>
+        </form>
+    </div>
+
+    <script>
+        let programRowIdx = {{ count($config['program_items'] ?? []) }};
+        function addProgramRow() {
+            const container = document.getElementById('programItemsContainer');
+            const idx = programRowIdx++;
+            const row = document.createElement('div');
+            row.className = 'program-row';
+            row.style.cssText = 'display:grid; grid-template-columns:160px 1fr 1.6fr auto; gap:10px; align-items:end; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;';
+            row.innerHTML = `
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Ikon (FontAwesome)</label>
+                    <input type="text" name="items[${idx}][icon]" value="fas fa-star" placeholder="fas fa-quran" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Nama Program</label>
+                    <input type="text" name="items[${idx}][title]" value="" required placeholder="Nama program..." style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Deskripsi Singkat</label>
+                    <input type="text" name="items[${idx}][desc]" value="" required placeholder="Penjelasan singkat..." style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <button type="button" onclick="this.closest('.program-row').remove()" title="Hapus Program" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:8px 11px; border-radius:8px; cursor:pointer;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        }
+    </script>
+
     {{-- 8. Kolase Foto Sekolah (Template Terpisah) --}}
     <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
         <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">

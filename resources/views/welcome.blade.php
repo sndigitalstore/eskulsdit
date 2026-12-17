@@ -804,46 +804,20 @@
     {{-- 2. S.M.I.L.E --}}
     <section id="smile" class="sec sec-luxury reveal">
         <div class="sec-head">
-            <div class="sec-kicker">Karakter Utama Siswa</div>
-            <h2 class="sec-title"><span style="color: var(--emerald-600);">S.M.I.L.E</span></h2>
+            <div class="sec-kicker">{{ $cfg['smile_kicker'] ?? 'Karakter Utama Siswa' }}</div>
+            <h2 class="sec-title"><span style="color: var(--emerald-600);">{{ $cfg['smile_title'] ?? 'S.M.I.L.E' }}</span></h2>
         </div>
 
         <div class="smile-grid">
+            @foreach(($cfg['smile_items'] ?? []) as $sItem)
             <div class="smile-card">
-                <div class="smile-letter">S</div>
+                <div class="smile-letter">{{ $sItem['letter'] ?? '' }}</div>
                 <div>
-                    <div class="smile-word">Sholeh</div>
-                    <div class="smile-desc">Taat beribadah, berakhlak karimah, dan mencintai Al-Qur'an.</div>
+                    <div class="smile-word">{{ $sItem['word'] ?? '' }}</div>
+                    <div class="smile-desc">{{ $sItem['desc'] ?? '' }}</div>
                 </div>
             </div>
-            <div class="smile-card">
-                <div class="smile-letter">M</div>
-                <div>
-                    <div class="smile-word">Muslih</div>
-                    <div class="smile-desc">Menjadi pribadi pembawa kebaikan dan teladan bagi sesama.</div>
-                </div>
-            </div>
-            <div class="smile-card">
-                <div class="smile-letter">I</div>
-                <div>
-                    <div class="smile-word">Intellectual Curiosity</div>
-                    <div class="smile-desc">Rasa ingin tahu tinggi, kritis, kreatif, dan gemar belajar.</div>
-                </div>
-            </div>
-            <div class="smile-card">
-                <div class="smile-letter">L</div>
-                <div>
-                    <div class="smile-word">Leadership</div>
-                    <div class="smile-desc">Mandiri, bertanggung jawab, dan siap menjadi pemimpin masa depan.</div>
-                </div>
-            </div>
-            <div class="smile-card">
-                <div class="smile-letter">E</div>
-                <div>
-                    <div class="smile-word">Environmentally</div>
-                    <div class="smile-desc">Peduli, bersih, dan menjaga kelestarian lingkungan sekitar.</div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </section>
 
@@ -889,30 +863,17 @@
     {{-- 3. PROGRAM UNGGULAN --}}
     <section id="program" class="sec reveal" style="padding-top: 8px;">
         <div class="sec-head">
-            <div class="sec-kicker">Kurikulum &amp; Pembinaan</div>
-            <h2 class="sec-title">Program Unggulan Sekolah</h2>
+            <div class="sec-kicker">{{ $cfg['program_kicker'] ?? 'Kurikulum & Pembinaan' }}</div>
+            <h2 class="sec-title">{{ $cfg['program_title'] ?? 'Program Unggulan Sekolah' }}</h2>
         </div>
         <div class="prog-grid">
+            @foreach(($cfg['program_items'] ?? []) as $pItem)
             <div class="prog-card">
-                <div class="prog-icon"><i class="fas fa-quran"></i></div>
-                <div class="prog-title">Tahfidz &amp; Tilawati</div>
-                <div class="prog-desc">Pembinaan bacaan Al-Qur'an bersanad &amp; target hafalan terukur.</div>
+                <div class="prog-icon"><i class="{{ $pItem['icon'] ?? 'fas fa-star' }}"></i></div>
+                <div class="prog-title">{{ $pItem['title'] ?? '' }}</div>
+                <div class="prog-desc">{{ $pItem['desc'] ?? '' }}</div>
             </div>
-            <div class="prog-card">
-                <div class="prog-icon"><i class="fas fa-book-open"></i></div>
-                <div class="prog-title">Akademik &amp; Calistung</div>
-                <div class="prog-desc">Pendampingan literasi &amp; numerasi menyenangkan sejak kelas 1.</div>
-            </div>
-            <div class="prog-card">
-                <div class="prog-icon"><i class="fas fa-futbol"></i></div>
-                <div class="prog-title">Ekstrakurikuler</div>
-                <div class="prog-desc">Futsal, Karate, Panahan, Pramuka, TIK, dan pengembangan bakat.</div>
-            </div>
-            <div class="prog-card">
-                <div class="prog-icon"><i class="fas fa-heart"></i></div>
-                <div class="prog-title">Full Day &amp; Boarding</div>
-                <div class="prog-desc">Lingkungan belajar aman, nyaman, dan terpantau digital.</div>
-            </div>
+            @endforeach
         </div>
     </section>
 

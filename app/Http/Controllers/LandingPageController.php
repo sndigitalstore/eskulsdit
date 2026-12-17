@@ -111,6 +111,23 @@ class LandingPageController extends Controller
                 "Mengembangkan pembelajaran Al-Qur'an metode Tilawati dan Tahfidz secara terukur.",
                 "Menumbuhkan karakter S.M.I.L.E dalam setiap aktivitas belajar dan ekstrakurikuler.",
             ],
+            'smile_kicker' => 'Karakter Utama Siswa',
+            'smile_title'  => 'S.M.I.L.E',
+            'smile_items'  => [
+                ['letter' => 'S', 'word' => 'Sholeh', 'desc' => "Taat beribadah, berakhlak karimah, dan mencintai Al-Qur'an."],
+                ['letter' => 'M', 'word' => 'Muslih', 'desc' => 'Menjadi pribadi pembawa kebaikan dan teladan bagi sesama.'],
+                ['letter' => 'I', 'word' => 'Intellectual Curiosity', 'desc' => 'Rasa ingin tahu tinggi, kritis, kreatif, dan gemar belajar.'],
+                ['letter' => 'L', 'word' => 'Leadership', 'desc' => 'Mandiri, bertanggung jawab, dan siap menjadi pemimpin masa depan.'],
+                ['letter' => 'E', 'word' => 'Environmentally', 'desc' => 'Peduli, bersih, dan menjaga kelestarian lingkungan sekitar.'],
+            ],
+            'program_kicker' => 'Kurikulum & Pembinaan',
+            'program_title'  => 'Program Unggulan Sekolah',
+            'program_items'  => [
+                ['icon' => 'fas fa-quran', 'title' => 'Tahfidz & Tilawati', 'desc' => "Pembinaan bacaan Al-Qur'an bersanad & target hafalan terukur."],
+                ['icon' => 'fas fa-book-open', 'title' => 'Akademik & Calistung', 'desc' => 'Pendampingan literasi & numerasi menyenangkan sejak kelas 1.'],
+                ['icon' => 'fas fa-futbol', 'title' => 'Ekstrakurikuler', 'desc' => 'Futsal, Karate, Panahan, Pramuka, TIK, dan pengembangan bakat.'],
+                ['icon' => 'fas fa-heart', 'title' => 'Full Day & Boarding', 'desc' => 'Lingkungan belajar aman, nyaman, dan terpantau digital.'],
+            ],
         ];
     }
 
@@ -580,6 +597,71 @@ class LandingPageController extends Controller
 
         $this->saveConfig($config);
         return back()->with('success', 'Visi & Misi Sekolah berhasil diperbarui!');
+    }
+
+    public function updateSmile(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'smile_kicker' => 'required|string|max:120',
+            'smile_title'  => 'required|string|max:120',
+            'items'        => 'required|array|min:1',
+            'items.*.letter' => 'required|string|max:10',
+            'items.*.word'   => 'required|string|max:120',
+            'items.*.desc'   => 'required|string|max:300',
+        ]);
+
+        $items = [];
+        foreach ($request->items as $item) {
+            $items[] = [
+                'letter' => trim($item['letter']),
+                'word'   => trim($item['word']),
+                'desc'   => trim($item['desc']),
+            ];
+        }
+
+        $config = self::getConfig();
+        $config['smile_kicker'] = trim($request->smile_kicker);
+        $config['smile_title']  = trim($request->smile_title);
+        $config['smile_items']  = $items;
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Karakter S.M.I.L.E berhasil diperbarui!');
+    }
+
+    public function updatePrograms(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'program_kicker' => 'required|string|max:120',
+            'program_title'  => 'required|string|max:120',
+            'items'          => 'required|array|min:1',
+            'items.*.icon'   => 'nullable|string|max:80',
+            'items.*.title'  => 'required|string|max:120',
+            'items.*.desc'   => 'required|string|max:300',
+        ]);
+
+        $items = [];
+        foreach ($request->items as $item) {
+            $title = trim($item['title'] ?? '');
+            $desc  = trim($item['desc'] ?? '');
+            if ($title === '' && $desc === '') {
+                continue;
+            }
+            $items[] = [
+                'icon'  => trim($item['icon'] ?? '') ?: 'fas fa-star',
+                'title' => $title,
+                'desc'  => $desc,
+            ];
+        }
+
+        $config = self::getConfig();
+        $config['program_kicker'] = trim($request->program_kicker);
+        $config['program_title']  = trim($request->program_title);
+        $config['program_items']  = $items;
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Program Unggulan Sekolah berhasil diperbarui!');
     }
 
     public function storeCollage(Request $request)

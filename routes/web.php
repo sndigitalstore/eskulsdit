@@ -253,6 +253,8 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/landing-settings/achievements/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateAchievement'])->name('landing-settings.achievements.update');
         Route::delete('/landing-settings/achievements/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyAchievement'])->name('landing-settings.achievements.destroy');
         Route::post('/landing-settings/vision-mission', [\App\Http\Controllers\LandingPageController::class, 'updateVisionMission'])->name('landing-settings.vision-mission');
+        Route::post('/landing-settings/smile', [\App\Http\Controllers\LandingPageController::class, 'updateSmile'])->name('landing-settings.smile');
+        Route::post('/landing-settings/programs', [\App\Http\Controllers\LandingPageController::class, 'updatePrograms'])->name('landing-settings.programs');
         Route::post('/landing-settings/collage', [\App\Http\Controllers\LandingPageController::class, 'storeCollage'])->name('landing-settings.collage.store');
         Route::delete('/landing-settings/collage/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyCollage'])->name('landing-settings.collage.destroy');
         Route::post('/landing-settings/activity-videos', [\App\Http\Controllers\LandingPageController::class, 'storeActivityVideo'])->name('landing-settings.activity-videos.store');
