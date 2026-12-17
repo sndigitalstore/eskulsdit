@@ -637,18 +637,33 @@ class LandingPageController extends Controller
             'items.*.letter' => 'required|string|max:10',
             'items.*.word'   => 'required|string|max:120',
             'items.*.desc'   => 'required|string|max:300',
+            'items.*.image'  => 'nullable|file|max:10240',
         ]);
 
+        $config = self::getConfig();
+        $existingItems = $config['smile_items'] ?? [];
+
         $items = [];
-        foreach ($request->items as $item) {
+        foreach ($request->items as $idx => $item) {
+            $imagePath = $existingItems[$idx]['image'] ?? null;
+
+            if (!empty($item['remove_image'])) {
+                $imagePath = null;
+            }
+
+            if ($request->hasFile("items.{$idx}.image")) {
+                $saved = $this->saveUploadedImage($request->file("items.{$idx}.image"), "smile_{$idx}");
+                $imagePath = $saved['url'];
+            }
+
             $items[] = [
                 'letter' => trim($item['letter']),
                 'word'   => trim($item['word']),
                 'desc'   => trim($item['desc']),
+                'image'  => $imagePath,
             ];
         }
 
-        $config = self::getConfig();
         $config['smile_kicker'] = trim($request->smile_kicker);
         $config['smile_title']  = trim($request->smile_title);
         $config['smile_items']  = $items;

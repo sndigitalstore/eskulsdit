@@ -419,7 +419,7 @@
         <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
             <i class="fas fa-star" style="color:#059669;"></i> Karakter S.M.I.L.E
         </h3>
-        <form action="{{ route('landing-settings.smile') }}" method="POST">
+        <form action="{{ route('landing-settings.smile') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)">
             @csrf
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
                 <div>
@@ -434,18 +434,32 @@
 
             <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
                 @foreach(($config['smile_items'] ?? []) as $idx => $sItem)
-                <div style="display:grid; grid-template-columns:70px 1fr 2fr; gap:10px; align-items:center; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;">
-                    <div>
-                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Huruf</label>
-                        <input type="text" name="items[{{ $idx }}][letter]" value="{{ $sItem['letter'] ?? '' }}" required maxlength="10" style="width:100%; padding:8px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:800; text-align:center; box-sizing:border-box;">
+                <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
+                    <div style="display:grid; grid-template-columns:70px 1fr 2fr; gap:10px; align-items:center;">
+                        <div>
+                            <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Huruf</label>
+                            <input type="text" name="items[{{ $idx }}][letter]" value="{{ $sItem['letter'] ?? '' }}" required maxlength="10" style="width:100%; padding:8px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:800; text-align:center; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Kata / Nilai</label>
+                            <input type="text" name="items[{{ $idx }}][word]" value="{{ $sItem['word'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Penjelasan</label>
+                            <input type="text" name="items[{{ $idx }}][desc]" value="{{ $sItem['desc'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                        </div>
                     </div>
-                    <div>
-                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Kata / Nilai</label>
-                        <input type="text" name="items[{{ $idx }}][word]" value="{{ $sItem['word'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Penjelasan</label>
-                        <input type="text" name="items[{{ $idx }}][desc]" value="{{ $sItem['desc'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        @if(!empty($sItem['image']))
+                        <img src="{{ $sItem['image'] }}" alt="{{ $sItem['word'] ?? 'SMILE' }}" style="width:52px; height:52px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1;">
+                        <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; font-weight:700; color:#dc2626; cursor:pointer;">
+                            <input type="checkbox" name="items[{{ $idx }}][remove_image]" value="1"> Hapus gambar
+                        </label>
+                        @endif
+                        <div style="flex:1; min-width:200px;">
+                            <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Gambar Penguat Konten (Opsional)</label>
+                            <input type="file" name="items[{{ $idx }}][image]" accept="image/*" style="font-size:0.78rem; width:100%;">
+                        </div>
                     </div>
                 </div>
                 @endforeach
