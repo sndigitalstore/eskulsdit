@@ -17,6 +17,11 @@ class Achievement extends Model
         'date',
         'organizer',
         'description',
+        'show_on_landing',
+    ];
+
+    protected $casts = [
+        'show_on_landing' => 'boolean',
     ];
 
     protected static function boot()

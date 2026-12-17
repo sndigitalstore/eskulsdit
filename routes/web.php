@@ -165,7 +165,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('students/{student}/card', [\App\Http\Controllers\StudentController::class, 'card'])->name('students.card');
     Route::get('students/{student}/portfolio', [\App\Http\Controllers\StudentController::class, 'portfolio'])->name('students.portfolio');
-    Route::middleware(['role:admin,headmaster,teacher'])->group(function () {
+    Route::middleware(['role:admin,headmaster,teacher,curriculum'])->group(function () {
         Route::get('/eskuls', [\App\Http\Controllers\EskulController::class, 'index'])->name('eskuls.index');
         Route::post('/eskuls', [\App\Http\Controllers\EskulController::class, 'store'])->name('eskuls.store');
         Route::delete('/eskuls/{eskul}', [\App\Http\Controllers\EskulController::class, 'destroy'])->name('eskuls.destroy');
@@ -258,6 +258,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/landing-settings/activity-videos', [\App\Http\Controllers\LandingPageController::class, 'storeActivityVideo'])->name('landing-settings.activity-videos.store');
         Route::put('/landing-settings/activity-videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'updateActivityVideo'])->name('landing-settings.activity-videos.update');
         Route::delete('/landing-settings/activity-videos/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyActivityVideo'])->name('landing-settings.activity-videos.destroy');
+        Route::post('/achievements/{achievement}/toggle-landing', [\App\Http\Controllers\AchievementController::class, 'toggleLanding'])->name('achievements.toggle_landing');
     });
 
     Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
@@ -304,7 +305,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('announcements', \App\Http\Controllers\AnnouncementController::class)->only(['index', 'store', 'destroy']);
     Route::get('/guide', [\App\Http\Controllers\GuideController::class, 'index'])->name('guide.index');
 
-    Route::middleware(['role:admin,headmaster,teacher'])->group(function () {
+    Route::middleware(['role:admin,headmaster,teacher,curriculum'])->group(function () {
         Route::get('/achievements/print', [\App\Http\Controllers\AchievementController::class, 'print'])->name('achievements.print');
         Route::get('/achievements/bulk', [\App\Http\Controllers\AchievementController::class, 'bulk'])->name('achievements.bulk');
         Route::post('/achievements/bulk', [\App\Http\Controllers\AchievementController::class, 'storeBulk'])->name('achievements.store_bulk');
@@ -388,7 +389,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tahfidz/semester-exam/print',                            [\App\Http\Controllers\TahfidzSemesterExamController::class, 'printRecap'])->name('tahfidz.semester-exam.print');
 
     // SMILE KARAKTER (Pemantauan Karakter Siswa)
-    Route::middleware(['role:admin,headmaster,teacher'])->group(function () {
+    Route::middleware(['role:admin,headmaster,teacher,curriculum'])->group(function () {
         Route::get('/character',                                      [\App\Http\Controllers\CharacterDashboardController::class, 'dashboard'])->name('character.dashboard');
         Route::get('/character/analytics',                            [\App\Http\Controllers\CharacterDashboardController::class, 'analytics'])->name('character.analytics');
         Route::get('/character/analytics/print',                      [\App\Http\Controllers\CharacterDashboardController::class, 'printAnalytics'])->name('character.analytics.print');

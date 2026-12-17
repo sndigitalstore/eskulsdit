@@ -192,6 +192,59 @@
         transform: translateY(-2px);
     }
 
+    .landing-check-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 10px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .landing-check-label:hover {
+        border-color: #10b981;
+        color: #047857;
+    }
+
+    .landing-check-label.is-checked {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #047857;
+    }
+
+    .landing-check-input {
+        width: 15px;
+        height: 15px;
+        accent-color: #059669;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .landing-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        background: #064e3b;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
     /* ===== MOBILE VIEW (< 769px) ===== */
     .mobile-achievements-view {
         display: none;
@@ -981,6 +1034,9 @@
                             <th width="13%">Tingkat</th>
                             <th width="12%">Periode</th>
                             <th width="12%">Penyelenggara</th>
+                            @if(in_array(Auth::user()->role, ['admin', 'curriculum']))
+                            <th width="10%" style="text-align: center;">Landing Page</th>
+                            @endif
                             <th width="7%" style="text-align: center;">Aksi</th>
                         </tr>
                     </thead>
@@ -1050,6 +1106,18 @@
                                     {{ $achievement->organizer ?? '-' }}
                                 </span>
                             </td>
+                            @if(in_array(Auth::user()->role, ['admin', 'curriculum']))
+                            <td style="text-align: center;">
+                                <label class="landing-check-label {{ $achievement->show_on_landing ? 'is-checked' : '' }}" title="Ceklis untuk tampilkan langsung di Landing Page">
+                                    <input type="checkbox"
+                                           class="landing-check-input js-landing-toggle"
+                                           data-id="{{ $achievement->id }}"
+                                           data-url="{{ route('achievements.toggle_landing', $achievement->id) }}"
+                                           {{ $achievement->show_on_landing ? 'checked' : '' }}>
+                                    <span class="js-landing-text">{{ $achievement->show_on_landing ? 'Tampil' : 'Sembunyi' }}</span>
+                                </label>
+                            </td>
+                            @endif
                             <td style="text-align: center;">
                                 <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
                                     <a href="{{ route('achievements.certificate', $achievement->id) }}" target="_blank" class="btn-row-action btn-row-cert" title="Cetak Piagam Digital">
@@ -1146,6 +1214,21 @@
                     </div>
 
                     {{-- Actions Footer --}}
+                    @if(in_array(Auth::user()->role, ['admin', 'curriculum']))
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding: 8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#334155;">
+                            <i class="fas fa-globe" style="color:#059669;"></i> Tampilkan di Landing Page
+                        </span>
+                        <label class="landing-check-label {{ $achievement->show_on_landing ? 'is-checked' : '' }}">
+                            <input type="checkbox"
+                                   class="landing-check-input js-landing-toggle"
+                                   data-id="{{ $achievement->id }}"
+                                   data-url="{{ route('achievements.toggle_landing', $achievement->id) }}"
+                                   {{ $achievement->show_on_landing ? 'checked' : '' }}>
+                            <span class="js-landing-text">{{ $achievement->show_on_landing ? 'Tampil' : 'Sembunyi' }}</span>
+                        </label>
+                    </div>
+                    @endif
                     <div class="m-ach-actions">
                         <a href="{{ route('achievements.certificate', $achievement->id) }}" target="_blank" class="m-btn-action m-btn-cert" title="Cetak Piagam Digital">
                             <i class="fas fa-certificate"></i>
@@ -1205,5 +1288,61 @@
 
         document.getElementById('achievementFilterForm').submit();
     }
+
+    // Toast helper & AJAX toggle untuk tampilkan prestasi di Landing Page
+    (function () {
+        const toast = document.createElement('div');
+        toast.className = 'landing-toast';
+        document.body.appendChild(toast);
+        let toastTimer = null;
+
+        function showLandingToast(msg, isError) {
+            toast.style.background = isError ? '#991b1b' : '#064e3b';
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> <span>${msg}</span>`;
+            toast.style.display = 'inline-flex';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+        }
+
+        function syncSameAchievementCheckboxes(id, checked) {
+            document.querySelectorAll(`.js-landing-toggle[data-id="${id}"]`).forEach(cb => {
+                cb.checked = checked;
+                const label = cb.closest('.landing-check-label');
+                const txt = label ? label.querySelector('.js-landing-text') : null;
+                if (label) label.classList.toggle('is-checked', checked);
+                if (txt) txt.textContent = checked ? 'Tampil' : 'Sembunyi';
+            });
+        }
+
+        document.querySelectorAll('.js-landing-toggle').forEach(checkbox => {
+            checkbox.addEventListener('change', async function () {
+                const id = this.dataset.id;
+                const url = this.dataset.url;
+                const nextState = this.checked;
+                syncSameAchievementCheckboxes(id, nextState);
+
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ show_on_landing: nextState })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        throw new Error(data.message || 'Gagal menyimpan perubahan');
+                    }
+                    syncSameAchievementCheckboxes(id, !!data.show_on_landing);
+                    showLandingToast(data.message, false);
+                } catch (err) {
+                    syncSameAchievementCheckboxes(id, !nextState);
+                    showLandingToast(err.message || 'Gagal memperbarui status', true);
+                }
+            });
+        });
+    })();
 </script>
 @endpush

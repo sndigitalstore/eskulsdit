@@ -917,20 +917,53 @@
     </section>
 
     {{-- 3B. PRESTASI SEKOLAH & SISWA --}}
-    @if(!empty($cfg['achievements']))
+    @php
+        $landingDbAchievements = collect();
+        try {
+            \App\Http\Controllers\AchievementController::ensureTableSchema();
+            $landingDbAchievements = \App\Models\Achievement::where('show_on_landing', true)
+                ->with('student')
+                ->orderBy('date', 'desc')
+                ->orderBy('id', 'desc')
+                ->get()
+                ->map(function ($item) {
+                    $recipient = $item->recipient_name;
+                    $classLabel = (!$item->isSchool() && !empty($item->student?->class))
+                        ? ' (' . $item->student->class . ')'
+                        : '';
+                    return [
+                        'title'     => $item->name,
+                        'recipient' => $recipient . $classLabel,
+                        'level'     => $item->level ?: 'Sekolah',
+                        'year'      => $item->date ? \Carbon\Carbon::parse($item->date)->format('Y') : date('Y'),
+                    ];
+                });
+        } catch (\Throwable $e) {
+            $landingDbAchievements = collect();
+        }
+
+        $manualAchievements = collect($cfg['achievements'] ?? []);
+        $allLandingAchievements = $landingDbAchievements->concat($manualAchievements);
+    @endphp
+    @if($allLandingAchievements->isNotEmpty())
     <section class="sec reveal" style="padding-top: 6px;">
         <div class="sec-head">
             <div class="sec-kicker">Capaian &amp; Kebanggaan</div>
             <h2 class="sec-title">Prestasi Siswa &amp; Sekolah</h2>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px;">
-            @foreach($cfg['achievements'] as $ach)
+            @foreach($allLandingAchievements as $ach)
             <div style="background: linear-gradient(135deg, #ffffff 0%, #fefce8 100%); border: 1.5px solid #fde68a; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.06);">
                 <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);">
                     <i class="fas fa-trophy"></i>
                 </div>
                 <div style="flex:1;">
                     <div style="font-weight: 800; font-size: 0.9rem; color: var(--slate-900); line-height: 1.3;">{{ $ach['title'] }}</div>
+                    @if(!empty($ach['recipient']))
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #047857; margin-top: 2px;">
+                        <i class="fas fa-user-graduate" style="font-size:0.7rem;"></i> {{ $ach['recipient'] }}
+                    </div>
+                    @endif
                     <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.74rem; font-weight: 700;">
                         <span style="background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 20px;">{{ $ach['level'] }}</span>
                         <span style="color: var(--slate-500);"><i class="far fa-calendar-alt"></i> {{ $ach['year'] }}</span>

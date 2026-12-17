@@ -34,6 +34,11 @@ class AchievementController extends Controller
                     $table->string('school_name')->nullable()->after('student_id');
                 });
             }
+            if (!Schema::hasColumn('achievements', 'show_on_landing')) {
+                Schema::table('achievements', function ($table) {
+                    $table->boolean('show_on_landing')->default(false)->after('description');
+                });
+            }
 
             // Memastikan student_id nullable agar prestasi sekolah (Juara Umum, dll) bisa diinput tanpa siswa
             DB::statement("ALTER TABLE achievements MODIFY student_id BIGINT UNSIGNED NULL");
@@ -495,6 +500,39 @@ class AchievementController extends Controller
         \App\Models\ActivityLog::log('Achievements', 'Import', "Menambahkan {$count} data prestasi secara masal.");
 
         return redirect()->route('achievements.index')->with('success', "$count data prestasi berhasil ditambahkan secara masal!");
+    }
+
+    public function toggleLanding(Request $request, Achievement $achievement)
+    {
+        self::ensureTableSchema();
+
+        if (!in_array(auth()->user()->role, ['admin', 'curriculum'])) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
+            }
+            abort(403, 'Hanya Admin dan Kurikulum yang dapat mengatur tampilan landing page.');
+        }
+
+        $achievement->show_on_landing = $request->has('show_on_landing')
+            ? $request->boolean('show_on_landing')
+            : !$achievement->show_on_landing;
+        $achievement->save();
+
+        $statusText = $achievement->show_on_landing
+            ? 'ditampilkan di Landing Page'
+            : 'disembunyikan dari Landing Page';
+
+        \App\Models\ActivityLog::log('Achievements', 'Update', "Prestasi '{$achievement->name}' {$statusText}.");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'show_on_landing' => (bool) $achievement->show_on_landing,
+                'message' => "Prestasi {$statusText}.",
+            ]);
+        }
+
+        return back()->with('success', "Prestasi '{$achievement->name}' {$statusText}.");
     }
 
     public function destroy(Achievement $achievement)
