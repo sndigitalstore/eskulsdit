@@ -1089,7 +1089,7 @@
             @endphp
             <div class="video-card {{ ($av['orientation'] ?? 'portrait') === 'portrait' ? 'portrait' : '' }}"
                  style="width:100%; max-width:420px; flex:none; border:none;"
-                 onclick="openVideoModal('{{ $embedUrl }}', '{{ $av['orientation'] ?? 'portrait' }}')">
+                 onclick="openVideoModal('{{ $embedUrl }}', '{{ $av['orientation'] ?? 'portrait' }}', '{{ $rawUrl }}')">
                 <img src="{{ $av['thumb'] }}" alt="{{ $av['title'] }}" loading="lazy">
                 <div class="video-play-btn"><i class="fas fa-play" style="margin-left:3px;"></i></div>
             </div>
@@ -1362,7 +1362,13 @@
 <div id="videoModal" onclick="closeVideoModal()" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.88); align-items:center; justify-content:center; padding:16px;">
     <div id="videoBox" onclick="event.stopPropagation()" style="width:100%; max-width:560px; background:#000; border-radius:16px; overflow:hidden; position:relative;">
         <button onclick="closeVideoModal()" style="position:absolute; top:8px; right:8px; z-index:10; background:rgba(255,255,255,0.2); color:white; border:none; width:34px; height:34px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
-        <iframe id="videoFrame" src="" style="width:100%; aspect-ratio:16/9; border:none;" allowfullscreen></iframe>
+        <iframe id="videoFrame" src="" style="width:100%; aspect-ratio:16/9; border:none; display:block;" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+        <video id="videoPlayer" controls autoplay playsinline style="width:100%; max-height:78vh; display:none; background:#000;"></video>
+        <div id="videoFallbackWrap" style="display:none; padding:10px 14px; background:#0f172a; text-align:center; border-top:1px solid rgba(255,255,255,0.12);">
+            <a id="videoFallbackLink" href="#" target="_blank" style="color:#a7f3d0; font-size:0.8rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fas fa-external-link-alt"></i> Jika video tidak muncul, klik untuk buka di aplikasi
+            </a>
+        </div>
     </div>
 </div>
 
@@ -1391,9 +1397,13 @@ function openLightbox(src, cap) {
     document.getElementById('lbCap').innerText = cap;
     document.getElementById('photoLightbox').style.display = 'flex';
 }
-function openVideoModal(url, orientation) {
+function openVideoModal(url, orientation, rawUrl) {
     const box = document.getElementById('videoBox');
     const frame = document.getElementById('videoFrame');
+    const player = document.getElementById('videoPlayer');
+    const fallbackWrap = document.getElementById('videoFallbackWrap');
+    const fallbackLink = document.getElementById('videoFallbackLink');
+
     if (orientation === 'portrait') {
         box.style.maxWidth = '360px';
         frame.style.aspectRatio = '9 / 16';
@@ -1401,11 +1411,38 @@ function openVideoModal(url, orientation) {
         box.style.maxWidth = '560px';
         frame.style.aspectRatio = '16 / 9';
     }
-    frame.src = url + '?autoplay=1';
+
+    const isDirectVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(url);
+    if (isDirectVideo) {
+        frame.style.display = 'none';
+        frame.src = '';
+        player.src = url;
+        player.style.display = 'block';
+        fallbackWrap.style.display = 'none';
+    } else {
+        player.pause();
+        player.src = '';
+        player.style.display = 'none';
+
+        let finalUrl = url;
+        if (finalUrl.includes('youtube.com/embed/') && !finalUrl.includes('autoplay=')) {
+            finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'autoplay=1';
+        }
+        frame.src = finalUrl;
+        frame.style.display = 'block';
+
+        fallbackLink.href = rawUrl || url;
+        fallbackWrap.style.display = 'block';
+    }
+
     document.getElementById('videoModal').style.display = 'flex';
 }
 function closeVideoModal() {
-    document.getElementById('videoFrame').src = '';
+    const frame = document.getElementById('videoFrame');
+    const player = document.getElementById('videoPlayer');
+    frame.src = '';
+    player.pause();
+    player.src = '';
     document.getElementById('videoModal').style.display = 'none';
 }
 
