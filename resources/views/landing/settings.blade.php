@@ -419,7 +419,7 @@
         <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
             <i class="fas fa-star" style="color:#059669;"></i> Karakter S.M.I.L.E
         </h3>
-        <form action="{{ route('landing-settings.smile') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)">
+        <form action="{{ route('landing-settings.smile') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
                 <div>

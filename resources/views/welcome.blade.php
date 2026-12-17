@@ -827,16 +827,18 @@
 
         <div class="smile-grid">
             @foreach(($cfg['smile_items'] ?? []) as $sItem)
-            <div class="smile-card" style="overflow:hidden;">
-                <div class="smile-letter">{{ $sItem['letter'] ?? '' }}</div>
-                <div style="flex:1; min-width:0;">
-                    <div class="smile-word">{{ $sItem['word'] ?? '' }}</div>
-                    <div class="smile-desc">{{ $sItem['desc'] ?? '' }}</div>
-                    @if(!empty($sItem['image']))
-                    <div style="margin-top:8px; border-radius:12px; overflow:hidden; border:1px solid #e2e8f0; aspect-ratio:16/10; background:#f8fafc;">
-                        <img src="{{ $sItem['image'] }}" alt="{{ $sItem['word'] ?? 'SMILE' }}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
+            <div class="smile-card" style="flex-direction:column; align-items:stretch; gap:12px; padding:14px;">
+                @if(!empty($sItem['image']))
+                <div style="border-radius:14px; overflow:hidden; border:1px solid #e2e8f0; aspect-ratio:16/10; background:#f8fafc;">
+                    <img src="{{ $sItem['image'] }}" alt="{{ $sItem['word'] ?? 'SMILE' }}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
+                </div>
+                @endif
+                <div style="display:flex; align-items:center; gap:12px; text-align:left;">
+                    <div class="smile-letter">{{ $sItem['letter'] ?? '' }}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div class="smile-word">{{ $sItem['word'] ?? '' }}</div>
+                        <div class="smile-desc">{{ $sItem['desc'] ?? '' }}</div>
                     </div>
-                    @endif
                 </div>
             </div>
             @endforeach
