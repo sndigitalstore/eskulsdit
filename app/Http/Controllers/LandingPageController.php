@@ -796,17 +796,19 @@ class LandingPageController extends Controller
     {
         $this->checkAccess();
         $request->validate([
-            'visit_kicker' => 'required|string|max:120',
-            'visit_title'  => 'required|string|max:120',
-            'visit_desc'   => 'required|string|max:400',
-            'visit_hours'  => 'required|string|max:120',
+            'visit_kicker'   => 'required|string|max:120',
+            'visit_title'    => 'required|string|max:120',
+            'visit_desc'     => 'required|string|max:400',
+            'visit_hours'    => 'required|string|max:120',
+            'visit_whatsapp' => 'nullable|string|max:30',
         ]);
 
         $config = self::getConfig();
-        $config['visit_kicker'] = trim($request->visit_kicker);
-        $config['visit_title']  = trim($request->visit_title);
-        $config['visit_desc']   = trim($request->visit_desc);
-        $config['visit_hours']  = trim($request->visit_hours);
+        $config['visit_kicker']   = trim($request->visit_kicker);
+        $config['visit_title']    = trim($request->visit_title);
+        $config['visit_desc']     = trim($request->visit_desc);
+        $config['visit_hours']    = trim($request->visit_hours);
+        $config['visit_whatsapp'] = preg_replace('/[^0-9]/', '', $request->visit_whatsapp ?? '');
 
         $this->saveConfig($config);
         return back()->with('success', 'Pengaturan Jadwalkan Kunjungan berhasil diperbarui!');

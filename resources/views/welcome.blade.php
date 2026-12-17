@@ -1200,7 +1200,7 @@
             const dateVal = document.getElementById('visitDate').value;
             const timeVal = document.getElementById('visitTime').value;
             const noteVal = document.getElementById('visitNote').value.trim();
-            const wa = "{{ preg_replace('/[^0-9]/', '', $cfg['whatsapp'] ?? '6281234567890') }}";
+            const wa = "{{ preg_replace('/[^0-9]/', '', !empty($cfg['visit_whatsapp']) ? $cfg['visit_whatsapp'] : ($cfg['wa_number'] ?? '6281234567890')) }}";
 
             let msg = `Assalamu'alaikum Admin SDIT AN NADZIR,%0ASaya ingin menjadwalkan kunjungan sekolah:%0A` +
                       `- Nama Orang Tua/Wali: ${encodeURIComponent(parent)}%0A` +

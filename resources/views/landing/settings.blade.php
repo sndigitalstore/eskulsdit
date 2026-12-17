@@ -687,6 +687,10 @@
                     <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Jam Layanan Kunjungan</label>
                     <input type="text" name="visit_hours" value="{{ $config['visit_hours'] ?? "Senin – Jum'at, 07.30 – 14.00 WIB" }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
                 </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Nomor WA Kunjungan (Kosongkan = ikut WA PPDB)</label>
+                    <input type="text" name="visit_whatsapp" value="{{ $config['visit_whatsapp'] ?? '' }}" placeholder="6281234567890" style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
             </div>
             <div style="margin-bottom:14px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Deskripsi Singkat</label>
