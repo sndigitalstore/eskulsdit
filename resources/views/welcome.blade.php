@@ -785,6 +785,24 @@
     </div>
     @endif
 
+    @php
+        $defaultOrder = [
+            'profile_video', 'smile', 'vision_mission', 'programs',
+            'achievements', 'photos', 'collage', 'activity_videos',
+            'videos', 'testimonials', 'faqs', 'cta'
+        ];
+        $renderOrder = $cfg['section_order'] ?? $defaultOrder;
+        foreach ($defaultOrder as $dk) {
+            if (!in_array($dk, $renderOrder, true)) {
+                $renderOrder[] = $dk;
+            }
+        }
+    @endphp
+
+    @foreach($renderOrder as $secKey)
+    @switch($secKey)
+
+    @case('profile_video')
     {{-- 1C. VIDEO PROFIL SEKOLAH (YOUTUBE AUTO-PLAY STRATEGIS) --}}
     @if(!empty($cfg['profile_video_url']))
     <section class="sec reveal" style="padding-top: 10px; padding-bottom: 10px;">
@@ -801,6 +819,9 @@
     </section>
     @endif
 
+    @break
+
+    @case('smile')
     {{-- 2. S.M.I.L.E --}}
     <section id="smile" class="sec sec-luxury reveal">
         <div class="sec-head">
@@ -821,6 +842,9 @@
         </div>
     </section>
 
+    @break
+
+    @case('vision_mission')
     {{-- 2B. VISI & MISI SEKOLAH --}}
     @if(!empty($cfg['vision']) || !empty($cfg['missions']))
     <section class="sec reveal" style="padding-top: 8px;">
@@ -860,6 +884,9 @@
     </section>
     @endif
 
+    @break
+
+    @case('programs')
     {{-- 3. PROGRAM UNGGULAN --}}
     <section id="program" class="sec reveal" style="padding-top: 8px;">
         <div class="sec-head">
@@ -877,6 +904,9 @@
         </div>
     </section>
 
+    @break
+
+    @case('achievements')
     {{-- 3B. PRESTASI SEKOLAH & SISWA --}}
     @php
         $landingDbAchievements = collect();
@@ -936,6 +966,9 @@
     </section>
     @endif
 
+    @break
+
+    @case('photos')
     {{-- 4. GALERI FOTO KEGIATAN (SWIPEABLE) --}}
     <section id="kabar" class="sec reveal" style="background: #f8fafc;">
         <div class="sec-head" style="display:flex; justify-content:space-between; align-items:flex-end;">
@@ -985,6 +1018,9 @@
         </div>
     </section>
 
+    @break
+
+    @case('collage')
     {{-- 4B. KOLASE FOTO SEKOLAH (TEMPLATE TERPISAH & RAPI) --}}
     @php
         $collageItems = !empty($cfg['collage'])
@@ -1008,6 +1044,9 @@
     </section>
     @endif
 
+    @break
+
+    @case('activity_videos')
     {{-- 4C. VIDEO KEGIATAN SEKOLAH (LINK YOUTUBE / TIKTOK / IG) --}}
     @if(!empty($cfg['activity_videos']))
     <section class="sec reveal" style="background: #f8fafc;">
@@ -1031,6 +1070,12 @@
     </section>
     @endif
 
+    @break
+
+    @case('videos')
+    @break
+
+    @case('testimonials')
     {{-- 5. TESTIMONI VIDEO & TULISAN --}}
     <section class="sec reveal">
         <div class="sec-head">
@@ -1080,6 +1125,9 @@
         </div>
     </section>
 
+    @break
+
+    @case('faqs')
     {{-- 6. FAQ SINGKAT PPDB --}}
     @if(!empty($cfg['faqs']))
     <section class="sec reveal" style="padding-top: 8px;">
@@ -1101,6 +1149,9 @@
     </section>
     @endif
 
+    @break
+
+    @case('cta')
     {{-- 7. CTA PENDAFTARAN & KONTAK --}}
     <section class="cta-banner reveal">
         <h3 style="margin:0 0 8px; font-size:1.3rem; font-weight:900;">{{ $cfg['cta_title'] }}</h3>
@@ -1129,6 +1180,11 @@
             </a>
         </div>
     </section>
+
+    @break
+
+    @endswitch
+    @endforeach
 
     {{-- Footer Mewah --}}
     <footer class="site-footer" style="background: linear-gradient(160deg, var(--forest-950) 0%, var(--forest-900) 100%); color: rgba(255,255,255,0.88); padding: 24px 20px 20px; border-radius: 26px; margin: 0 16px 18px; box-shadow: 0 10px 26px rgba(15, 45, 29, 0.2);">

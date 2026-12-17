@@ -128,6 +128,20 @@ class LandingPageController extends Controller
                 ['icon' => 'fas fa-futbol', 'title' => 'Ekstrakurikuler', 'desc' => 'Futsal, Karate, Panahan, Pramuka, TIK, dan pengembangan bakat.'],
                 ['icon' => 'fas fa-heart', 'title' => 'Full Day & Boarding', 'desc' => 'Lingkungan belajar aman, nyaman, dan terpantau digital.'],
             ],
+            'section_order' => [
+                'profile_video',
+                'smile',
+                'vision_mission',
+                'programs',
+                'achievements',
+                'photos',
+                'collage',
+                'activity_videos',
+                'videos',
+                'testimonials',
+                'faqs',
+                'cta',
+            ],
         ];
     }
 
@@ -662,6 +676,43 @@ class LandingPageController extends Controller
 
         $this->saveConfig($config);
         return back()->with('success', 'Program Unggulan Sekolah berhasil diperbarui!');
+    }
+
+    public function updateSectionOrder(Request $request)
+    {
+        $this->checkAccess();
+        $allowed = [
+            'profile_video',
+            'smile',
+            'vision_mission',
+            'programs',
+            'achievements',
+            'photos',
+            'collage',
+            'activity_videos',
+            'videos',
+            'testimonials',
+            'faqs',
+            'cta',
+        ];
+
+        $order = $request->input('section_order', []);
+        if (!is_array($order)) {
+            $order = [];
+        }
+
+        $clean = array_values(array_unique(array_intersect($order, $allowed)));
+        foreach ($allowed as $key) {
+            if (!in_array($key, $clean, true)) {
+                $clean[] = $key;
+            }
+        }
+
+        $config = self::getConfig();
+        $config['section_order'] = $clean;
+        $this->saveConfig($config);
+
+        return back()->with('success', 'Urutan posisi konten Landing Page berhasil disimpan!');
     }
 
     public function storeCollage(Request $request)

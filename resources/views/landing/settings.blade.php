@@ -508,6 +508,82 @@
         </form>
     </div>
 
+    {{-- 7D. Atur Urutan / Posisi Konten Landing Page --}}
+    @php
+        $sectionLabels = [
+            'profile_video'   => ['label' => 'Video Profil Sekolah (YouTube)', 'icon' => 'fab fa-youtube'],
+            'smile'           => ['label' => 'Karakter S.M.I.L.E', 'icon' => 'fas fa-star'],
+            'vision_mission'  => ['label' => 'Visi & Misi Sekolah', 'icon' => 'fas fa-bullseye'],
+            'programs'        => ['label' => 'Program Unggulan Sekolah', 'icon' => 'fas fa-award'],
+            'achievements'    => ['label' => 'Prestasi Siswa & Sekolah', 'icon' => 'fas fa-trophy'],
+            'photos'          => ['label' => 'Foto Kegiatan Sekolah', 'icon' => 'fas fa-images'],
+            'collage'         => ['label' => 'Galeri Sekolah (Kolase)', 'icon' => 'fas fa-th-large'],
+            'activity_videos' => ['label' => 'Video Kegiatan (Link Sosmed)', 'icon' => 'fas fa-photo-video'],
+            'videos'          => ['label' => 'Video Testimoni', 'icon' => 'fas fa-video'],
+            'testimonials'    => ['label' => 'Testimoni Wali Murid', 'icon' => 'fas fa-comment-dots'],
+            'faqs'            => ['label' => 'FAQ (Tanya Jawab)', 'icon' => 'fas fa-question-circle'],
+            'cta'             => ['label' => 'Banner Ajakan Daftar (CTA)', 'icon' => 'fas fa-bullhorn'],
+        ];
+        $currentOrder = $config['section_order'] ?? array_keys($sectionLabels);
+        foreach (array_keys($sectionLabels) as $k) {
+            if (!in_array($k, $currentOrder, true)) {
+                $currentOrder[] = $k;
+            }
+        }
+    @endphp
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 6px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-sort" style="color:#059669;"></i> Atur Urutan / Posisi Konten Landing Page
+        </h3>
+        <p style="margin:0 0 14px; font-size:0.82rem; color:#64748b;">
+            Gunakan tombol panah <strong>Naik / Turun</strong> untuk memindahkan posisi bagian konten di halaman depan, lalu klik <strong>Simpan Urutan</strong>.
+        </p>
+        <form action="{{ route('landing-settings.section-order') }}" method="POST">
+            @csrf
+            <div id="sectionOrderList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                @foreach($currentOrder as $idx => $secKey)
+                    @if(isset($sectionLabels[$secKey]))
+                    <div class="order-item" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px;">
+                        <input type="hidden" name="section_order[]" value="{{ $secKey }}">
+                        <div style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:0.88rem; color:#0f172a;">
+                            <span class="order-num" style="width:24px; height:24px; border-radius:8px; background:#ecfdf5; color:#047857; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800;">{{ $idx + 1 }}</span>
+                            <i class="{{ $sectionLabels[$secKey]['icon'] }}" style="color:#059669; width:18px; text-align:center;"></i>
+                            <span>{{ $sectionLabels[$secKey]['label'] }}</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button type="button" onclick="moveSectionRow(this, -1)" title="Geser Naik" style="background:white; color:#0f172a; border:1px solid #cbd5e1; padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:700;">
+                                <i class="fas fa-arrow-up"></i>
+                            </button>
+                            <button type="button" onclick="moveSectionRow(this, 1)" title="Geser Turun" style="background:white; color:#0f172a; border:1px solid #cbd5e1; padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:700;">
+                                <i class="fas fa-arrow-down"></i>
+                            </button>
+                        </div>
+                    </div>
+                    @endif
+                @endforeach
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Urutan Konten
+            </button>
+        </form>
+    </div>
+
+    <script>
+        function moveSectionRow(btn, dir) {
+            const row = btn.closest('.order-item');
+            const list = document.getElementById('sectionOrderList');
+            if (!row || !list) return;
+            if (dir === -1 && row.previousElementSibling) {
+                list.insertBefore(row, row.previousElementSibling);
+            } else if (dir === 1 && row.nextElementSibling) {
+                list.insertBefore(row.nextElementSibling, row);
+            }
+            list.querySelectorAll('.order-item .order-num').forEach((el, i) => {
+                el.textContent = i + 1;
+            });
+        }
+    </script>
+
     <script>
         let programRowIdx = {{ count($config['program_items'] ?? []) }};
         function addProgramRow() {
