@@ -1202,7 +1202,7 @@
             const noteVal = document.getElementById('visitNote').value.trim();
             const wa = "{{ preg_replace('/[^0-9]/', '', !empty($cfg['visit_whatsapp']) ? $cfg['visit_whatsapp'] : ($cfg['wa_number'] ?? '6281234567890')) }}";
 
-            let msg = `Assalamu'alaikum Admin SDIT AN NADZIR,%0ASaya ingin menjadwalkan kunjungan sekolah:%0A` +
+            let msg = `Assalamu'alaikum Ustadz/h,%0ASaya ingin menjadwalkan kunjungan sekolah:%0A` +
                       `- Nama Orang Tua/Wali: ${encodeURIComponent(parent)}%0A` +
                       `- Nama Calon Siswa: ${encodeURIComponent(student)}%0A` +
                       `- Tanggal Kunjungan: ${encodeURIComponent(dateVal)}%0A` +
