@@ -15,7 +15,7 @@
             <h2 style="margin:0; font-size:1.5rem; font-weight:900;">Pengaturan Landing Page Promosi Sekolah</h2>
             <p style="margin:4px 0 0; font-size:0.86rem; opacity:0.92;">Kelola teks promosi, foto kegiatan, video testimoni, dan ulasan wali murid.</p>
         </div>
-        <a href="{{ url('/') }}" target="_blank" style="background:white; color:#065f46; padding:10px 18px; border-radius:12px; font-weight:800; font-size:0.85rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+        <a href="{{ url('/') }}" style="background:white; color:#065f46; padding:10px 18px; border-radius:12px; font-weight:800; font-size:0.85rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.12);">
             <i class="fas fa-external-link-alt"></i> Lihat Landing Page
         </a>
     </div>
