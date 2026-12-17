@@ -256,6 +256,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/landing-settings/smile', [\App\Http\Controllers\LandingPageController::class, 'updateSmile'])->name('landing-settings.smile');
         Route::post('/landing-settings/programs', [\App\Http\Controllers\LandingPageController::class, 'updatePrograms'])->name('landing-settings.programs');
         Route::post('/landing-settings/section-order', [\App\Http\Controllers\LandingPageController::class, 'updateSectionOrder'])->name('landing-settings.section-order');
+        Route::post('/landing-settings/fees', [\App\Http\Controllers\LandingPageController::class, 'updateFees'])->name('landing-settings.fees');
+        Route::post('/landing-settings/visit', [\App\Http\Controllers\LandingPageController::class, 'updateVisit'])->name('landing-settings.visit');
         Route::post('/landing-settings/collage', [\App\Http\Controllers\LandingPageController::class, 'storeCollage'])->name('landing-settings.collage.store');
         Route::delete('/landing-settings/collage/{index}', [\App\Http\Controllers\LandingPageController::class, 'destroyCollage'])->name('landing-settings.collage.destroy');
         Route::post('/landing-settings/activity-videos', [\App\Http\Controllers\LandingPageController::class, 'storeActivityVideo'])->name('landing-settings.activity-videos.store');

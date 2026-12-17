@@ -787,9 +787,9 @@
 
     @php
         $defaultOrder = [
-            'profile_video', 'smile', 'vision_mission', 'programs',
+            'profile_video', 'smile', 'vision_mission', 'programs', 'fees',
             'achievements', 'photos', 'collage', 'activity_videos',
-            'videos', 'testimonials', 'faqs', 'cta'
+            'videos', 'testimonials', 'visit', 'faqs', 'cta'
         ];
         $renderOrder = $cfg['section_order'] ?? $defaultOrder;
         foreach ($defaultOrder as $dk) {
@@ -904,6 +904,38 @@
         </div>
     </section>
 
+    @break
+
+    @case('fees')
+    {{-- 3A. RINCIAN BIAYA PENDIDIKAN --}}
+    @if(!empty($cfg['fees_items']))
+    <section id="biaya" class="sec reveal" style="padding-top: 8px;">
+        <div class="sec-head">
+            <div class="sec-kicker">{{ $cfg['fees_kicker'] ?? 'Informasi PPDB' }}</div>
+            <h2 class="sec-title">{{ $cfg['fees_title'] ?? 'Rincian Biaya Pendidikan' }}</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            @foreach($cfg['fees_items'] as $fItem)
+            <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:18px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 4px 12px rgba(15,45,29,0.04);">
+                <div>
+                    <div style="font-weight:800; font-size:0.9rem; color:var(--slate-900);">{{ $fItem['label'] ?? '' }}</div>
+                    @if(!empty($fItem['note']))
+                    <div style="font-size:0.75rem; color:var(--slate-500); margin-top:2px;">{{ $fItem['note'] }}</div>
+                    @endif
+                </div>
+                <div style="background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-200); padding:6px 12px; border-radius:12px; font-weight:800; font-size:0.84rem; white-space:nowrap;">
+                    {{ $fItem['amount'] ?? '' }}
+                </div>
+            </div>
+            @endforeach
+        </div>
+        @if(!empty($cfg['fees_note']))
+        <div style="margin-top:10px; font-size:0.76rem; color:var(--slate-600); background:#f8fafc; border-left:3px solid var(--emerald-500); padding:8px 12px; border-radius:8px;">
+            <i class="fas fa-info-circle" style="color:var(--emerald-600); margin-right:4px;"></i> {{ $cfg['fees_note'] }}
+        </div>
+        @endif
+    </section>
+    @endif
     @break
 
     @case('achievements')
@@ -1125,6 +1157,67 @@
         </div>
     </section>
 
+    @break
+
+    @case('visit')
+    {{-- 5C. JADWALKAN KUNJUNGAN SEKOLAH --}}
+    <section id="kunjungan" class="sec reveal" style="padding-top: 8px;">
+        <div class="sec-head">
+            <div class="sec-kicker">{{ $cfg['visit_kicker'] ?? 'Kunjungi Sekolah Kami' }}</div>
+            <h2 class="sec-title">{{ $cfg['visit_title'] ?? 'Jadwalkan Kunjungan Sekolah' }}</h2>
+        </div>
+        <div style="background:linear-gradient(155deg, #ffffff 0%, #f0fdf4 100%); border:1.5px solid #bbf7d0; border-radius:22px; padding:18px 16px; box-shadow:0 8px 22px rgba(5,150,105,0.08);">
+            @if(!empty($cfg['visit_desc']))
+            <p style="margin:0 0 10px; font-size:0.84rem; color:var(--slate-700); line-height:1.55;">
+                {{ $cfg['visit_desc'] }}
+            </p>
+            @endif
+            @if(!empty($cfg['visit_hours']))
+            <div style="display:inline-flex; align-items:center; gap:6px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:5px 12px; border-radius:999px; font-size:0.75rem; font-weight:700; margin-bottom:14px;">
+                <i class="far fa-clock"></i> {{ $cfg['visit_hours'] }}
+            </div>
+            @endif
+
+            <form onsubmit="return submitVisitSchedule(event)" style="display:flex; flex-direction:column; gap:10px;">
+                <input type="text" id="visitParentName" required placeholder="Nama Orang Tua / Wali" style="width:100%; padding:11px 13px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:0.85rem; background:white; box-sizing:border-box;">
+                <input type="text" id="visitStudentName" required placeholder="Nama Calon Siswa" style="width:100%; padding:11px 13px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:0.85rem; background:white; box-sizing:border-box;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="date" id="visitDate" required min="{{ date('Y-m-d') }}" style="width:100%; padding:11px 12px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:0.84rem; background:white; box-sizing:border-box;">
+                    <select id="visitTime" required style="width:100%; padding:11px 12px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:0.84rem; background:white; box-sizing:border-box;">
+                        <option value="08.00 - 09.30 WIB">08.00 - 09.30 WIB</option>
+                        <option value="09.30 - 11.00 WIB">09.30 - 11.00 WIB</option>
+                        <option value="13.00 - 14.00 WIB">13.00 - 14.00 WIB</option>
+                    </select>
+                </div>
+                <input type="text" id="visitNote" placeholder="Catatan / pertanyaan (opsional)" style="width:100%; padding:11px 13px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:0.85rem; background:white; box-sizing:border-box;">
+                <button type="submit" style="width:100%; padding:12px 16px; border-radius:999px; border:none; background:linear-gradient(135deg, var(--emerald-600), var(--forest-800)); color:white; font-weight:800; font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 16px rgba(5,150,105,0.25);">
+                    <i class="fab fa-whatsapp" style="font-size:1.05rem;"></i> Jadwalkan Kunjungan via WhatsApp
+                </button>
+            </form>
+        </div>
+    </section>
+    <script>
+        function submitVisitSchedule(e) {
+            e.preventDefault();
+            const parent = document.getElementById('visitParentName').value.trim();
+            const student = document.getElementById('visitStudentName').value.trim();
+            const dateVal = document.getElementById('visitDate').value;
+            const timeVal = document.getElementById('visitTime').value;
+            const noteVal = document.getElementById('visitNote').value.trim();
+            const wa = "{{ preg_replace('/[^0-9]/', '', $cfg['whatsapp'] ?? '6281234567890') }}";
+
+            let msg = `Assalamu'alaikum Admin SDIT AN NADZIR,%0ASaya ingin menjadwalkan kunjungan sekolah:%0A` +
+                      `- Nama Orang Tua/Wali: ${encodeURIComponent(parent)}%0A` +
+                      `- Nama Calon Siswa: ${encodeURIComponent(student)}%0A` +
+                      `- Tanggal Kunjungan: ${encodeURIComponent(dateVal)}%0A` +
+                      `- Jam Kunjungan: ${encodeURIComponent(timeVal)}`;
+            if (noteVal) {
+                msg += `%0A- Catatan: ${encodeURIComponent(noteVal)}`;
+            }
+            window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
+            return false;
+        }
+    </script>
     @break
 
     @case('faqs')

@@ -133,15 +133,29 @@ class LandingPageController extends Controller
                 'smile',
                 'vision_mission',
                 'programs',
+                'fees',
                 'achievements',
                 'photos',
                 'collage',
                 'activity_videos',
                 'videos',
                 'testimonials',
+                'visit',
                 'faqs',
                 'cta',
             ],
+            'fees_kicker' => 'Informasi PPDB',
+            'fees_title'  => 'Rincian Biaya Pendidikan',
+            'fees_note'   => 'Biaya dapat disesuaikan dengan gelombang pendaftaran & program yang dipilih.',
+            'fees_items'  => [
+                ['label' => 'Formulir & Observasi', 'amount' => 'Rp 250.000', 'note' => 'Sekali saat pendaftaran'],
+                ['label' => 'Uang Pangkal / Pengembangan', 'amount' => 'Hubungi Admin', 'note' => 'Tersedia skema cicilan'],
+                ['label' => 'SPP Bulanan', 'amount' => 'Hubungi Admin', 'note' => 'Termasuk kegiatan harian'],
+            ],
+            'visit_kicker' => 'Kunjungi Sekolah Kami',
+            'visit_title'  => 'Jadwalkan Kunjungan Sekolah',
+            'visit_desc'   => 'Ingin melihat langsung lingkungan belajar, fasilitas, dan suasana SDIT AN NADZIR? Jadwalkan kunjungan Anda sekarang.',
+            'visit_hours'  => "Senin – Jum'at, 07.30 – 14.00 WIB",
         ];
     }
 
@@ -686,12 +700,14 @@ class LandingPageController extends Controller
             'smile',
             'vision_mission',
             'programs',
+            'fees',
             'achievements',
             'photos',
             'collage',
             'activity_videos',
             'videos',
             'testimonials',
+            'visit',
             'faqs',
             'cta',
         ];
@@ -713,6 +729,63 @@ class LandingPageController extends Controller
         $this->saveConfig($config);
 
         return back()->with('success', 'Urutan posisi konten Landing Page berhasil disimpan!');
+    }
+
+    public function updateFees(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'fees_kicker' => 'required|string|max:120',
+            'fees_title'  => 'required|string|max:120',
+            'fees_note'   => 'nullable|string|max:300',
+            'items'       => 'nullable|array',
+            'items.*.label'  => 'required_with:items|string|max:120',
+            'items.*.amount' => 'required_with:items|string|max:80',
+            'items.*.note'   => 'nullable|string|max:160',
+        ]);
+
+        $items = [];
+        foreach (($request->items ?? []) as $item) {
+            $label  = trim($item['label'] ?? '');
+            $amount = trim($item['amount'] ?? '');
+            if ($label === '' && $amount === '') {
+                continue;
+            }
+            $items[] = [
+                'label'  => $label,
+                'amount' => $amount,
+                'note'   => trim($item['note'] ?? ''),
+            ];
+        }
+
+        $config = self::getConfig();
+        $config['fees_kicker'] = trim($request->fees_kicker);
+        $config['fees_title']  = trim($request->fees_title);
+        $config['fees_note']   = trim($request->fees_note ?? '');
+        $config['fees_items']  = $items;
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Rincian Biaya Pendidikan berhasil diperbarui!');
+    }
+
+    public function updateVisit(Request $request)
+    {
+        $this->checkAccess();
+        $request->validate([
+            'visit_kicker' => 'required|string|max:120',
+            'visit_title'  => 'required|string|max:120',
+            'visit_desc'   => 'required|string|max:400',
+            'visit_hours'  => 'required|string|max:120',
+        ]);
+
+        $config = self::getConfig();
+        $config['visit_kicker'] = trim($request->visit_kicker);
+        $config['visit_title']  = trim($request->visit_title);
+        $config['visit_desc']   = trim($request->visit_desc);
+        $config['visit_hours']  = trim($request->visit_hours);
+
+        $this->saveConfig($config);
+        return back()->with('success', 'Pengaturan Jadwalkan Kunjungan berhasil diperbarui!');
     }
 
     public function storeCollage(Request $request)

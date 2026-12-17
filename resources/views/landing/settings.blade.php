@@ -515,12 +515,14 @@
             'smile'           => ['label' => 'Karakter S.M.I.L.E', 'icon' => 'fas fa-star'],
             'vision_mission'  => ['label' => 'Visi & Misi Sekolah', 'icon' => 'fas fa-bullseye'],
             'programs'        => ['label' => 'Program Unggulan Sekolah', 'icon' => 'fas fa-award'],
+            'fees'            => ['label' => 'Rincian Biaya Pendidikan', 'icon' => 'fas fa-money-bill-wave'],
             'achievements'    => ['label' => 'Prestasi Siswa & Sekolah', 'icon' => 'fas fa-trophy'],
             'photos'          => ['label' => 'Foto Kegiatan Sekolah', 'icon' => 'fas fa-images'],
             'collage'         => ['label' => 'Galeri Sekolah (Kolase)', 'icon' => 'fas fa-th-large'],
             'activity_videos' => ['label' => 'Video Kegiatan (Link Sosmed)', 'icon' => 'fas fa-photo-video'],
             'videos'          => ['label' => 'Video Testimoni', 'icon' => 'fas fa-video'],
             'testimonials'    => ['label' => 'Testimoni Wali Murid', 'icon' => 'fas fa-comment-dots'],
+            'visit'           => ['label' => 'Jadwalkan Kunjungan Sekolah', 'icon' => 'fas fa-calendar-check'],
             'faqs'            => ['label' => 'FAQ (Tanya Jawab)', 'icon' => 'fas fa-question-circle'],
             'cta'             => ['label' => 'Banner Ajakan Daftar (CTA)', 'icon' => 'fas fa-bullhorn'],
         ];
@@ -581,6 +583,121 @@
             list.querySelectorAll('.order-item .order-num').forEach((el, i) => {
                 el.textContent = i + 1;
             });
+        }
+    </script>
+
+    {{-- 7E. Rincian Biaya Pendidikan --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:1.08rem; font-weight:800; color:#0f172a;">
+                <i class="fas fa-money-bill-wave" style="color:#059669;"></i> Rincian Biaya Pendidikan
+            </h3>
+            <button type="button" onclick="addFeeRow()" style="background:#ecfdf5; color:#047857; border:1.5px solid #10b981; padding:6px 12px; border-radius:8px; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                <i class="fas fa-plus"></i> Tambah Item Biaya
+            </button>
+        </div>
+        <form action="{{ route('landing-settings.fees') }}" method="POST">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Subjudul (Kicker)</label>
+                    <input type="text" name="fees_kicker" value="{{ $config['fees_kicker'] ?? 'Informasi PPDB' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Utama</label>
+                    <input type="text" name="fees_title" value="{{ $config['fees_title'] ?? 'Rincian Biaya Pendidikan' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Catatan Tambahan (Opsional)</label>
+                <input type="text" name="fees_note" value="{{ $config['fees_note'] ?? '' }}" placeholder="Contoh: Tersedia potongan khusus gelombang 1..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+
+            <div id="feeItemsContainer" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                @foreach(($config['fees_items'] ?? []) as $idx => $fItem)
+                <div class="fee-row" style="display:grid; grid-template-columns:1.3fr 1fr 1.3fr auto; gap:10px; align-items:end; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;">
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Komponen Biaya</label>
+                        <input type="text" name="items[{{ $idx }}][label]" value="{{ $fItem['label'] ?? '' }}" required style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Nominal / Keterangan</label>
+                        <input type="text" name="items[{{ $idx }}][amount]" value="{{ $fItem['amount'] ?? '' }}" required placeholder="Rp 250.000" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Catatan Singkat</label>
+                        <input type="text" name="items[{{ $idx }}][note]" value="{{ $fItem['note'] ?? '' }}" placeholder="Sekali bayar / per bulan" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                    </div>
+                    <button type="button" onclick="this.closest('.fee-row').remove()" title="Hapus Item" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:8px 11px; border-radius:8px; cursor:pointer;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                @endforeach
+            </div>
+
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Rincian Biaya
+            </button>
+        </form>
+    </div>
+
+    {{-- 7F. Jadwalkan Kunjungan Sekolah --}}
+    <div style="background:white; border:1px solid #e2e8f0; border-radius:18px; padding:20px 24px; margin-top:20px; box-shadow:0 4px 16px rgba(0,0,0,0.03);">
+        <h3 style="margin:0 0 14px; font-size:1.08rem; font-weight:800; color:#0f172a;">
+            <i class="fas fa-calendar-check" style="color:#059669;"></i> Jadwalkan Kunjungan Sekolah
+        </h3>
+        <form action="{{ route('landing-settings.visit') }}" method="POST">
+            @csrf
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Subjudul (Kicker)</label>
+                    <input type="text" name="visit_kicker" value="{{ $config['visit_kicker'] ?? 'Kunjungi Sekolah Kami' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Judul Utama</label>
+                    <input type="text" name="visit_title" value="{{ $config['visit_title'] ?? 'Jadwalkan Kunjungan Sekolah' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Jam Layanan Kunjungan</label>
+                    <input type="text" name="visit_hours" value="{{ $config['visit_hours'] ?? "Senin – Jum'at, 07.30 – 14.00 WIB" }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Deskripsi Singkat</label>
+                <textarea name="visit_desc" rows="2" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">{{ $config['visit_desc'] ?? '' }}</textarea>
+            </div>
+            <button type="submit" style="background:#059669; color:white; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+                <i class="fas fa-save"></i> Simpan Pengaturan Kunjungan
+            </button>
+        </form>
+    </div>
+
+    <script>
+        let feeRowIdx = {{ count($config['fees_items'] ?? []) }};
+        function addFeeRow() {
+            const container = document.getElementById('feeItemsContainer');
+            const idx = feeRowIdx++;
+            const row = document.createElement('div');
+            row.className = 'fee-row';
+            row.style.cssText = 'display:grid; grid-template-columns:1.3fr 1fr 1.3fr auto; gap:10px; align-items:end; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0;';
+            row.innerHTML = `
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Komponen Biaya</label>
+                    <input type="text" name="items[${idx}][label]" value="" required placeholder="Contoh: Seragam & Buku" style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Nominal / Keterangan</label>
+                    <input type="text" name="items[${idx}][amount]" value="" required placeholder="Rp ..." style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:700; color:#64748b; margin-bottom:3px;">Catatan Singkat</label>
+                    <input type="text" name="items[${idx}][note]" value="" placeholder="Keterangan..." style="width:100%; padding:8px 10px; border-radius:8px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+                </div>
+                <button type="button" onclick="this.closest('.fee-row').remove()" title="Hapus Item" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:8px 11px; border-radius:8px; cursor:pointer;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(row);
         }
     </script>
 
