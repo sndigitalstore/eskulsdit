@@ -107,9 +107,9 @@
         }
         .brand-sub {
             font-size: 0.68rem;
-            font-weight: 700;
-            color: var(--gold-600);
-            letter-spacing: 0.4px;
+            font-weight: 800;
+            color: var(--emerald-600);
+            letter-spacing: 0.6px;
             text-transform: uppercase;
         }
         .nav-login-btn {
