@@ -610,7 +610,7 @@
                 <i class="fas fa-plus"></i> Tambah Item Biaya
             </button>
         </div>
-        <form action="{{ route('landing-settings.fees') }}" method="POST">
+        <form action="{{ route('landing-settings.fees') }}" method="POST" enctype="multipart/form-data" onsubmit="return compressAndSubmit(this, event)">
             @csrf
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
                 <div>
@@ -622,9 +622,21 @@
                     <input type="text" name="fees_title" value="{{ $config['fees_title'] ?? 'Rincian Biaya Pendidikan' }}" required style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
                 </div>
             </div>
-            <div style="margin-bottom:14px;">
+            <div style="margin-bottom:12px;">
                 <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Catatan Tambahan (Opsional)</label>
                 <input type="text" name="fees_note" value="{{ $config['fees_note'] ?? '' }}" placeholder="Contoh: Tersedia potongan khusus gelombang 1..." style="width:100%; padding:9px 12px; border-radius:10px; border:1.5px solid #cbd5e1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:14px;">
+                @if(!empty($config['fees_image']))
+                <img src="{{ $config['fees_image'] }}" alt="Gambar Rincian Biaya" style="width:60px; height:60px; object-fit:cover; border-radius:10px; border:1px solid #cbd5e1;">
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#dc2626; cursor:pointer;">
+                    <input type="checkbox" name="remove_fees_image" value="1"> Hapus gambar
+                </label>
+                @endif
+                <div style="flex:1; min-width:200px;">
+                    <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Gambar Penguat / Brosur Biaya (Opsional)</label>
+                    <input type="file" name="fees_image" accept="image/*" style="font-size:0.8rem; width:100%;">
+                </div>
             </div>
 
             <div id="feeItemsContainer" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">

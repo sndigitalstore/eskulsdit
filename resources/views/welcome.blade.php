@@ -909,12 +909,18 @@
 
     @case('fees')
     {{-- 3A. RINCIAN BIAYA PENDIDIKAN --}}
-    @if(!empty($cfg['fees_items']))
+    @if(!empty($cfg['fees_items']) || !empty($cfg['fees_image']))
     <section id="biaya" class="sec reveal" style="padding-top: 8px;">
         <div class="sec-head">
             <div class="sec-kicker">{{ $cfg['fees_kicker'] ?? 'Informasi PPDB' }}</div>
             <h2 class="sec-title">{{ $cfg['fees_title'] ?? 'Rincian Biaya Pendidikan' }}</h2>
         </div>
+        @if(!empty($cfg['fees_image']))
+        <div style="margin-bottom:12px; border-radius:18px; overflow:hidden; border:1.5px solid #e2e8f0; box-shadow:0 6px 18px rgba(15,45,29,0.08); background:#f8fafc;">
+            <img src="{{ $cfg['fees_image'] }}" alt="{{ $cfg['fees_title'] ?? 'Rincian Biaya' }}" loading="lazy" style="width:100%; max-height:360px; object-fit:cover; display:block;">
+        </div>
+        @endif
+        @if(!empty($cfg['fees_items']))
         <div style="display:flex; flex-direction:column; gap:10px;">
             @foreach($cfg['fees_items'] as $fItem)
             <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:18px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 4px 12px rgba(15,45,29,0.04);">
@@ -930,6 +936,7 @@
             </div>
             @endforeach
         </div>
+        @endif
         @if(!empty($cfg['fees_note']))
         <div style="margin-top:10px; font-size:0.76rem; color:var(--slate-600); background:#f8fafc; border-left:3px solid var(--emerald-500); padding:8px 12px; border-radius:8px;">
             <i class="fas fa-info-circle" style="color:var(--emerald-600); margin-right:4px;"></i> {{ $cfg['fees_note'] }}

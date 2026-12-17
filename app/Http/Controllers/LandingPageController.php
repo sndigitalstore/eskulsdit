@@ -753,6 +753,7 @@ class LandingPageController extends Controller
             'fees_kicker' => 'required|string|max:120',
             'fees_title'  => 'required|string|max:120',
             'fees_note'   => 'nullable|string|max:300',
+            'fees_image'  => 'nullable|file|max:10240',
             'items'       => 'nullable|array',
             'items.*.label'  => 'required_with:items|string|max:120',
             'items.*.amount' => 'required_with:items|string|max:80',
@@ -778,6 +779,14 @@ class LandingPageController extends Controller
         $config['fees_title']  = trim($request->fees_title);
         $config['fees_note']   = trim($request->fees_note ?? '');
         $config['fees_items']  = $items;
+
+        if ($request->boolean('remove_fees_image')) {
+            $config['fees_image'] = null;
+        }
+        if ($request->hasFile('fees_image')) {
+            $saved = $this->saveUploadedImage($request->file('fees_image'), 'fees');
+            $config['fees_image'] = $saved['url'];
+        }
 
         $this->saveConfig($config);
         return back()->with('success', 'Rincian Biaya Pendidikan berhasil diperbarui!');
