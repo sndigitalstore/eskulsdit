@@ -1242,7 +1242,7 @@
 
     @case('cta')
     {{-- 7. CTA PENDAFTARAN & KONTAK --}}
-    <section class="cta-banner reveal">
+    <section class="cta-banner reveal" style="background: linear-gradient(155deg, var(--forest-950) 0%, var(--forest-800) 100%); color: white; border-radius: 26px; padding: 28px 20px; margin: 12px 16px 20px; text-align: center; box-shadow: 0 14px 32px rgba(15, 45, 29, 0.2);">
         <h3 style="margin:0 0 8px; font-size:1.3rem; font-weight:900;">{{ $cfg['cta_title'] }}</h3>
         <p style="margin:0 0 18px; font-size:0.85rem; opacity:0.9;">{{ $cfg['cta_desc'] }}</p>
         <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
