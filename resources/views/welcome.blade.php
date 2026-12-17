@@ -496,53 +496,36 @@
             50% { transform: scale(1.08); }
         }
         .video-card img {
-            width: 100%; height: 100%; object-fit: cover; opacity: 0.84;
-            animation: kenBurns 12s ease-in-out infinite;
-            transition: opacity 0.3s ease;
+            width: 100%; height: 100%; object-fit: cover; opacity: 1;
+            transition: transform 0.3s ease;
         }
-        .video-card:hover img { transform: scale(1.05); opacity: 0.9; }
+        .video-card:hover img { transform: scale(1.03); opacity: 1; }
         .video-badge-top {
-            position: absolute;
-            top: 12px; left: 12px;
-            background: rgba(15, 45, 29, 0.72);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: var(--lime-300);
-            font-size: 0.66rem;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
+            display: none;
         }
         .video-play-btn {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            width: 58px; height: 58px;
+            width: 64px; height: 64px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.22);
-            backdrop-filter: blur(10px);
-            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
             color: white;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.25rem;
-            animation: pulseGlow 2.4s infinite;
+            font-size: 1.35rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
             transition: transform 0.2s ease, background 0.2s ease;
         }
         .video-card:hover .video-play-btn {
             transform: translate(-50%, -50%) scale(1.08);
-            background: rgba(217, 249, 157, 0.92);
-            color: var(--forest-950);
+            background: rgba(5, 150, 105, 0.88);
+            color: white;
         }
         .video-label {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            padding: 18px 14px 12px;
-            background: linear-gradient(to top, rgba(15, 45, 29, 0.92) 0%, transparent 100%);
-            color: white;
-            font-size: 0.84rem;
-            font-weight: 800;
+            display: none;
+        }
             line-height: 1.3;
         }
 
