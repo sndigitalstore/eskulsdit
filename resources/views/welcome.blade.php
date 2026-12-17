@@ -958,13 +958,8 @@
                 ->orderBy('id', 'desc')
                 ->get()
                 ->map(function ($item) {
-                    $recipient = $item->recipient_name;
-                    $classLabel = (!$item->isSchool() && !empty($item->student?->class))
-                        ? ' (' . $item->student->class . ')'
-                        : '';
                     return [
                         'title'     => $item->name,
-                        'recipient' => $recipient . $classLabel,
                         'level'     => $item->level ?: 'Sekolah',
                         'year'      => $item->date ? \Carbon\Carbon::parse($item->date)->format('Y') : date('Y'),
                     ];
