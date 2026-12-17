@@ -722,10 +722,6 @@
             <a href="{{ route('dashboard') }}" class="nav-login-btn">
                 <i class="fas fa-th-large"></i> Dashboard
             </a>
-        @else
-            <a href="{{ route('login') }}" class="nav-login-btn">
-                <i class="fas fa-sign-in-alt"></i> Portal Guru
-            </a>
         @endauth
     </header>
 
